@@ -24,13 +24,13 @@ button{cursor:pointer}
 #play{min-width:84px;font-weight:700}
 #play.on{background:#7be0a0;border-color:#7be0a0}
 .bpm{display:flex;align-items:center;gap:6px}
-#tmenu{position:fixed;z-index:60;width:228px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}#tmenu[hidden]{display:none}.tmh{font-weight:700;font-size:13px;opacity:.8}#tmn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:9px;color:inherit;font:inherit;font-size:16px}
+#tmenu{position:fixed;z-index:60;width:228px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}#tmenu[hidden]{display:none}#tmx.danger{background:#ff6b7d;border-color:#ff6b7d;color:#10171b}.tmb{flex-wrap:wrap}.tmh{font-weight:700;font-size:13px;opacity:.8}#tmn{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:9px;color:inherit;font:inherit;font-size:16px}
 .tsw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.tsw button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}.tsw button.on{border-color:#fff}.tcu{display:flex;align-items:center;justify-content:space-between;font-size:13px}.tcu input{width:44px;height:28px;padding:0;border:0;background:none}.tmb{display:flex;gap:8px;justify-content:flex-end}
 .tr,#sqgrid .sl,.ch .nm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #songv{padding:4px 0}#sglist{display:flex;flex-direction:column;gap:6px;margin:8px 0}.sgr{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.sgnow{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:14px;min-height:44px}.sgnow .pb{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#10171b;background:var(--cur,#5eead4)}.sgnow.idle .pb{background:var(--panel2);color:inherit;opacity:.7}.sgnow small{display:block;opacity:.7;font-size:12px}
 .sgr.cur{border-color:var(--cur,#5eead4);box-shadow:0 0 0 1px var(--cur,#5eead4)}.sgn{width:22px;text-align:center;opacity:.6;font-size:13px}.sgr select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 4px;color:inherit;font:inherit}.sgr .lp{display:flex;align-items:center;gap:4px;margin-left:auto}.sgr .lp output{min-width:22px;text-align:center}.sgr .btn{padding:6px 9px}.sgt{font-size:12px;opacity:.75;min-width:34px;text-align:right}
 #nmenu{position:fixed;z-index:60;width:248px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}#nmenu[hidden]{display:none}.nmr{display:flex;align-items:center;gap:8px}.nmr input{flex:1;min-width:0}.nmr .btn{padding:8px 12px}.st,#sqgrid .sc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.brk{display:none}@media(max-width:900px){#swl,.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}@media(max-width:480px){.brk{display:block;flex-basis:100%;height:0}#swl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#swing{font-size:13px;padding:8px 0}.top{gap:6px}.top h1{margin-right:0!important}.top h1{font-size:18px}.top .bpm{gap:4px}.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .bpm input{width:46px;padding:8px 4px}.top .btn{padding-left:10px;padding-right:10px}#menubtn{padding-left:8px!important;padding-right:8px!important}}
+.brk{display:none}@media(max-width:900px){#swl,.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}@media(max-width:720px){.brk{display:block;flex-basis:100%;height:0}}@media(max-width:480px){#swl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#swing{font-size:13px;padding:8px 0}.top{gap:6px}.top h1{margin-right:0!important}.top h1{font-size:18px}.top .bpm{gap:4px}.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .bpm input{width:46px;padding:8px 4px}.top .btn{padding-left:10px;padding-right:10px}#menubtn{padding-left:8px!important;padding-right:8px!important}}
 #recmode.on{background:#ff5a5a;border-color:#ff5a5a;color:#10171b;box-shadow:0 0 10px rgba(255,90,90,.7)}
 #logo{transition:color .25s;letter-spacing:.02em;margin-right:0!important}
 #robot{width:24px;height:28px;image-rendering:pixelated;flex:none;align-self:center}
@@ -118,7 +118,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </div>
  </div>
  <div id="mixer" hidden></div>
- <div id="tmenu" role="dialog" aria-label="Track name and colour" hidden><div class="tmh" id="tmh"></div><input id="tmn" maxlength="12" aria-label="Track name" placeholder="Track name"><div class="tsw" id="tsw"></div><label class="tcu">Custom colour <input type="color" id="tmc"></label><div class="tmb"><button class="btn" id="tmr">Reset</button><button class="btn" id="tmd">Done</button></div></div>
+ <div id="tmenu" role="dialog" aria-label="Track name and colour" hidden><div class="tmh" id="tmh"></div><input id="tmn" maxlength="12" aria-label="Track name" placeholder="Track name"><div class="tsw" id="tsw"></div><label class="tcu">Custom colour <input type="color" id="tmc"></label><div class="tmb"><button class="btn" id="tmr" title="Restore the original name and colour">Reset name and colour</button><button class="btn" id="tmd">Done</button></div><button class="btn" id="tmx" title="Reset the sound, sample, name, colour and this pattern's steps for this track">Reset track completely…</button></div>
 <div id="songv" hidden>
   <div class="row"><b>Song</b><button class="btn" id="sgon" aria-pressed="false" title="When on, Play follows this list of patterns">Song mode</button><button class="btn" id="sgrep" aria-pressed="true" title="Start again from the top after the last pattern">Repeat</button></div>
   <div class="sgnow" id="sgnow" aria-live="polite"></div>
@@ -162,7 +162,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="knobs" id="knobs"></div>
  <div class="row">
   <button class="btn" id="load">Load sample on this track</button>
-  <button class="btn" id="reset">Reset track</button>
+  <button class="btn" id="reset" title="Clear this track's trigs, conditions, parameter locks and A/B scene automation. The sound, sample and name stay. Right-click or tap and hold the track for a full reset.">Reset track</button>
   <button class="btn" id="chrom">Chromatic keys</button>
   <span class="kv"><label for="sl">Slices</label><select id="sl"><option value="0">Off</option><option value="4">4</option><option value="8">8</option><option value="16">16</option><option value="32">32</option></select></span>
   <button class="btn" id="chop">Chop to steps</button>
@@ -559,7 +559,8 @@ $("metro").onclick=()=>{S.metro=!S.metro;paint()};
 $("lockmode").onclick=()=>{S.lock=!S.lock;S.ed=null;paint()};$("mutemode").onclick=()=>{S.mm=!S.mm;if(S.mm)S.so=false;paint()};$("solomode").onclick=()=>{S.so=!S.so;if(S.so)S.mm=false;paint()};$("sqmute").onclick=()=>{S.mm=!S.mm;if(S.mm)S.so=false;paint()};$("sqsolo").onclick=()=>{S.so=!S.so;if(S.so)S.mm=false;paint()};
 $("cond").onchange=e=>{if(S.ed!==null)S.tracks[S.sel].steps[S.ed].cond=e.target.value;paint()};
 $("clrtrk").onclick=()=>{S.tracks[S.sel].steps.forEach(s=>{s.on=false;s.cond="always";s.lk={}});S.ed=null;S.msg="Cleared "+NAMES[S.sel]+" in pattern "+PL[S.pat]+".";paint()};$("clearlk").onclick=()=>{if(S.ed!==null){S.tracks[S.sel].steps[S.ed].lk={};paint()}};
-$("reset").onclick=()=>{const t=S.tracks[S.sel];t.p={...DEF,...PRE[S.sel]};t.scA={};t.scB={};t.buf=null;t.sl=0;NAMES[S.sel]=ORIG[S.sel];t.steps.forEach(s=>{s.on=false;s.lk={};s.cond="always"});S.ed=null;S.msg="";paint()};
+$("reset").onclick=()=>{const t=S.tracks[S.sel];t.scA={};t.scB={};t.steps.forEach(s=>{s.on=false;s.lk={};s.cond="always"});S.ed=null;S.msg="Reset the trigs and automation on "+NAMES[S.sel]+" in pattern "+PL[S.pat]+". The sound is unchanged.";paint()};
+function fullReset(i){const t=S.tracks[i];t.p={...DEF,...PRE[i]};t.scA={};t.scB={};t.buf=null;t.sl=0;t.mute=false;t.solo=false;NAMES[i]=ORIG[i];COL[i]=ORC[i];t.steps.forEach(s=>{s.on=false;s.lk={};s.cond="always"});if(S.sel===i)S.ed=null;applyLook();S.msg="Fully reset "+ORIG[i]+": sound, sample, name, colour and the pattern "+PL[S.pat]+" steps.";queueSave();paint()}
 $("load").onclick=()=>$("file").click();
 async function loadFile(f){if(!f)return;init();try{const t=S.tracks[S.sel],b=await ctx.decodeAudioData(await f.arrayBuffer());t.buf=b;t.sl=0;Object.assign(t.p,{aa:0,ad:1,ar:1,fa:0,fd:.3,fr:.2,cut:1,famt:0,gate:Math.min(4,Math.max(.1,b.duration/(60/$("bpm").value/4)))});NAMES[S.sel]=f.name.replace(/\.[^.]+$/,"").slice(0,24);S.msg="Loaded "+f.name+" on track "+(S.sel+1)+". Amp is set to play the whole sample.";if(!S.playing)trig(S.sel,0,ctx.currentTime,60/$("bpm").value/4)}catch(x){S.msg="Couldn’t read that file. Try a WAV or MP3."}paint()}
 $("file").onchange=e=>{loadFile(e.target.files[0]);e.target.value=""};
@@ -739,13 +740,15 @@ function applyLook(){const c=i=>COL[i];[...T.children].forEach((b,i)=>b.style.se
 function lpAttach(el,i,open){open=open||openTM;let tm=0,x0=0,y0=0;el.addEventListener("contextmenu",e=>{e.preventDefault();open(i,e.clientX,e.clientY)});
  el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{tm=0;LPK=true;open(i,x0,y0)},500)});
  const cancel=()=>{clearTimeout(tm);tm=0};el.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancel()});el.addEventListener("pointerup",()=>{cancel();if(LPK)setTimeout(()=>LPK=false,60)});el.addEventListener("pointercancel",cancel)}
-function openTM(i,x,y){TMI=i;const m=$("tmenu");$("tmh").textContent="Track "+(i+1)+" · "+ORIG[i];$("tmn").value=NAMES[i];tmSw();m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";m.style.top=Math.max(8,Math.min(innerHeight-h-8,y+12))+"px"}
+function openTM(i,x,y){tmxRst();TMI=i;const m=$("tmenu");$("tmh").textContent="Track "+(i+1)+" · "+ORIG[i];$("tmn").value=NAMES[i];tmSw();m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";m.style.top=Math.max(8,Math.min(innerHeight-h-8,y+12))+"px"}
 function tmSw(){const sw=$("tsw");if(!sw.children.length)ORC.forEach((c,k)=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Colour "+(k+1));b.onclick=()=>{if(TMI!==null)setCol(ORC[k])};sw.appendChild(b)});[...sw.children].forEach((b,k)=>b.classList.toggle("on",TMI!==null&&COL[TMI].toLowerCase()===ORC[k]));if(TMI!==null)$("tmc").value=COL[TMI]}
 function setCol(c){COL[TMI]=c;applyLook();tmSw();queueSave();paint()}
 $("tmn").oninput=e=>{if(TMI===null)return;NAMES[TMI]=e.target.value.trim()||ORIG[TMI];queueSave();paint()};
 $("tmc").oninput=e=>{if(TMI!==null)setCol(e.target.value)};
 $("tmr").onclick=()=>{if(TMI===null)return;NAMES[TMI]=ORIG[TMI];$("tmn").value=ORIG[TMI];setCol(ORC[TMI])};
-$("tmd").onclick=()=>{$("tmenu").hidden=true;TMI=null};
+let TMX=0;$("tmx").onclick=()=>{if(TMI===null)return;if(!TMX){$("tmx").textContent="Tap again to reset everything";$("tmx").classList.add("danger");TMX=setTimeout(tmxRst,3000);return}const i=TMI;tmxRst();fullReset(i);$("tmenu").hidden=true;TMI=null};
+function tmxRst(){clearTimeout(TMX);TMX=0;$("tmx").textContent="Reset track completely…";$("tmx").classList.remove("danger")}
+$("tmd").onclick=()=>{tmxRst();$("tmenu").hidden=true;TMI=null};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("tmenu").hidden){$("tmenu").hidden=true;TMI=null}});
 addEventListener("pointerdown",e=>{const m=$("tmenu");if(!m.hidden&&!m.contains(e.target))setTimeout(()=>{m.hidden=true;TMI=null},0)},true);
 let NMI=null;const MSZ=24;
