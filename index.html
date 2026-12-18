@@ -646,7 +646,7 @@ function pmLoad(pm,tr){return Array.from({length:16},(_,n)=>S.tracks.map((_,i)=>
 function pmNow(){S.pm[S.pat]=S.tracks.map(t=>!!t.mute);return S.pm.map(a=>a.slice())}
 function applyPat(n){if(n!==S.pat){S.pm[S.pat]=S.tracks.map(t=>!!t.mute);const m=S.pm[n]||[];S.tracks.forEach((t,i)=>t.mute=!!m[i]);S.dance=n%3;S.rkc=1}S.pat=n;S.tracks.forEach((t,i)=>t.steps=S.pats[n][i]);S.ed=null;S.msg=""}
 function put(n,json){const P=JSON.parse(json);S.pats[n].forEach((a,i)=>a.splice(0,a.length,...P[i]))}
-for(let i=0;i<16;i++){const b=document.createElement("button");b.className="pt";b.textContent=PL[i];b.setAttribute("aria-label","Pattern "+PL[i]);b.onclick=()=>{if(CHX)return;S.chain=null;if(S.playing){S.nq=(i===S.pat||S.nq===i)?null:i}else applyPat(i);paint()};PB.appendChild(b)}
+for(let i=0;i<16;i++){const b=document.createElement("button");b.className="pt";b.textContent=PL[i];b.setAttribute("aria-label","Pattern "+PL[i]);b.title="Click to select pattern, drag to chain patterns";b.onclick=()=>{if(CHX)return;S.chain=null;if(S.playing){S.nq=(i===S.pat||S.nq===i)?null:i}else applyPat(i);paint()};PB.appendChild(b)}
 $("pcopy").onclick=()=>{S.clip=JSON.stringify(S.pats[S.pat]);S.msg="Copied pattern "+PL[S.pat]+".";paint()};
 $("ppaste").onclick=()=>{if(S.clip){put(S.pat,S.clip);S.ed=null;S.msg="Pasted into pattern "+PL[S.pat]+"."}else S.msg="Copy a pattern first.";paint()};
 $("pclear").onclick=()=>{S.pats[S.pat].forEach(a=>a.forEach(s=>{s.on=false;s.cond="always";s.lk={}}));S.ed=null;S.msg="Cleared pattern "+PL[S.pat]+".";paint()};
