@@ -171,7 +171,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="knobs" id="knobs"></div>
  <div class="row">
   <button class="btn" id="load">Load sample on this track</button>
-  <button class="btn" id="reset" title="Clear this track's trigs, conditions, parameter locks and A/B scene automation. The sound, sample and name stay. Right-click or tap and hold the track for a full reset.">Reset track</button>
+  <button class="btn" id="reset" title="Set this track's sound parameters back to their defaults. Steps and locks stay (Clear track removes those). Right-click or tap and hold the track for a full reset.">Reset track</button>
   <button class="btn" id="chrom">Chromatic keys</button>
   <span class="kv"><label for="sl">Slices</label><select id="sl"><option value="0">Off</option><option value="4">4</option><option value="8">8</option><option value="16">16</option><option value="32">32</option></select></span>
   <button class="btn" id="chop">Chop to steps</button>
@@ -568,7 +568,7 @@ $("metro").onclick=()=>{S.metro=!S.metro;paint()};
 $("lockmode").onclick=()=>{S.lock=!S.lock;S.ed=null;paint()};$("mutemode").onclick=()=>{S.mm=!S.mm;if(S.mm)S.so=false;paint()};$("solomode").onclick=()=>{S.so=!S.so;if(S.so)S.mm=false;paint()};$("sqmute").onclick=()=>{S.mm=!S.mm;if(S.mm)S.so=false;paint()};$("sqsolo").onclick=()=>{S.so=!S.so;if(S.so)S.mm=false;paint()};
 $("cond").onchange=e=>{if(S.ed!==null)S.tracks[S.sel].steps[S.ed].cond=e.target.value;paint()};
 $("clrtrk").onclick=()=>{S.tracks[S.sel].steps.forEach(s=>{s.on=false;s.cond="always";s.lk={}});S.ed=null;S.msg="Cleared "+NAMES[S.sel]+" in pattern "+PL[S.pat]+".";paint()};$("clearlk").onclick=()=>{if(S.ed!==null){S.tracks[S.sel].steps[S.ed].lk={};paint()}};
-$("reset").onclick=()=>{const t=S.tracks[S.sel];t.scA={};t.scB={};t.steps.forEach(s=>{s.on=false;s.lk={};s.cond="always"});S.ed=null;S.msg="Reset the trigs and automation on "+NAMES[S.sel]+" in pattern "+PL[S.pat]+". The sound is unchanged.";paint()};
+$("reset").onclick=()=>{const i=S.sel,t=S.tracks[i];t.p={...DEF,...PRE[i]};t.scA={};t.scB={};applyLook();S.msg="Reset the parameters on "+NAMES[i]+" to defaults. Steps and automation are untouched; use Clear track for those.";queueSave();paint()};
 function fullReset(i){const t=S.tracks[i];t.p={...DEF,...PRE[i]};t.scA={};t.scB={};t.buf=null;t.sl=0;t.mute=false;t.solo=false;NAMES[i]=ORIG[i];COL[i]=ORC[i];t.steps.forEach(s=>{s.on=false;s.lk={};s.cond="always"});if(S.sel===i)S.ed=null;applyLook();S.msg="Fully reset "+ORIG[i]+": sound, sample, name, colour and the pattern "+PL[S.pat]+" steps.";queueSave();paint()}
 $("load").onclick=()=>$("file").click();
 async function loadFile(f){if(!f)return;init();try{const t=S.tracks[S.sel],b=await ctx.decodeAudioData(await f.arrayBuffer());t.buf=b;t.sl=0;Object.assign(t.p,{aa:0,ad:1,ar:1,fa:0,fd:.3,fr:.2,cut:1,famt:0,gate:Math.min(4,Math.max(.1,b.duration/(60/$("bpm").value/4)))});NAMES[S.sel]=f.name.replace(/\.[^.]+$/,"").slice(0,24);S.msg="Loaded "+f.name+" on track "+(S.sel+1)+". Amp is set to play the whole sample.";if(!S.playing)trig(S.sel,0,ctx.currentTime,60/$("bpm").value/4)}catch(x){S.msg="Couldn’t read that file. Try a WAV or MP3."}paint()}
