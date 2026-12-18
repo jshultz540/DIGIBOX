@@ -25,7 +25,7 @@ button{cursor:pointer}
 .bpm{display:flex;align-items:center;gap:6px}
 @media(max-width:480px){.top{gap:6px}.top h1{margin-right:0!important}.top h1{font-size:18px}.top .bpm{gap:4px}.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .bpm input{width:46px;padding:8px 4px}.top .btn{padding-left:10px;padding-right:10px}#menubtn{padding-left:8px!important;padding-right:8px!important}}
 #recmode.on{background:#ff5a5a;border-color:#ff5a5a;color:#10171b;box-shadow:0 0 10px rgba(255,90,90,.7)}
-#logo{transition:color .25s;letter-spacing:.02em}
+#logo{transition:color .25s;letter-spacing:.02em;margin-right:0!important}
 #robot{width:24px;height:28px;image-rendering:pixelated;flex:none;align-self:center}
 @media(max-width:480px){.top h1{font-size:15px}.top{gap:3px}#metro,#menubtn,#mixbtn{padding-left:6px!important;padding-right:6px!important}#robot{width:22px;height:26px}.top .bpm input{width:46px}#play{min-width:0!important;padding-left:10px!important;padding-right:10px!important}}
 #menu{position:absolute;z-index:20;top:100%;left:0;margin-top:-6px;display:flex;flex-direction:column;gap:8px;padding:10px;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}#menu[hidden]{display:none}#menu .hint{margin:0;min-height:1em}#pname,#len{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;color:inherit;font:inherit}#len{text-align:center}#pname::placeholder{color:var(--dim)}
@@ -71,6 +71,8 @@ select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;p
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
 .tr{transition:box-shadow .35s ease-out,color .35s ease-out}.tr.fl{transition:none;box-shadow:inset 0 0 0 2px var(--c),0 0 10px var(--c);color:var(--c)}.tr.sel.fl{box-shadow:inset 0 0 0 3px #fff,0 0 12px var(--c);color:#10171b}
 .tr.muted{opacity:.4;text-decoration:line-through}
+@media(min-width:700px){body{padding:20px}.box{max-width:980px;padding:20px}.grid{grid-template-columns:repeat(16,minmax(0,1fr))}.st:nth-child(8n+1){margin-left:4px}.st:nth-child(16n+1){margin-left:0}.st{font-size:15px}#scope{height:200px}.tr{min-height:46px;font-size:15px}.btn{min-height:44px}.knobs{gap:16px;padding:16px}#keys{height:120px}}
+@media(min-width:1000px){body{padding:24px}.box{max-width:1280px}.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}.knobs{grid-template-columns:repeat(3,1fr);gap:14px}#scope{height:230px}.tabs{margin-top:0}}
 </style>
 </head>
 <body>
@@ -93,6 +95,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  </div>
  <div id="mixer" hidden></div>
  <div id="seq">
+<div class="cols"><div class="c1">
  <div class="wv"><canvas id="scope" aria-label="Waveform of the selected track's sound"></canvas><div class="wvb" id="wvs"><button class="btn" id="orb" aria-pressed="false" title="Show the original sample, before envelopes, filter and effects">Original</button><button class="btn" id="lpb" aria-pressed="false" title="Loop the sound">Loop</button><button class="btn" id="rvb" aria-pressed="false" title="Play the sound backwards">Reverse</button></div><div class="wvb" id="wva" style="display:none"><button class="btn" id="ave" aria-pressed="false" title="Show the amp envelope">Envelope</button></div><div class="wvb" id="wvq" style="display:none"><button class="btn" id="eqon" aria-pressed="true" title="Turn the EQ on or off">EQ on</button><button class="btn" id="eqb" aria-pressed="false" title="Show the EQ curve">Show EQ</button></div><div class="wvb" id="wvf" style="display:none"><button class="btn" id="fvf" aria-pressed="true" title="Show the filter curve">Filter</button><button class="btn" id="fve" aria-pressed="false" title="Show the filter envelope">Envelope</button></div></div>
  <div class="row"><b id="plabel">Pattern A</b><button class="btn" id="pcopy">Copy</button><button class="btn" id="ppaste">Paste</button><button class="btn" id="pclear">Clear</button><button class="btn" id="undo" style="margin-left:auto" title="Undo (Ctrl/Cmd+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>Redo</button></div>
  <div class="pg" id="pats"></div>
@@ -114,6 +117,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="btn" id="clearlk">Clear locks</button>
   <button class="btn" id="clrauto" title="Clear the last knob you moved from every step of this track" disabled>Clear automation</button>
  </div>
+ </div><div class="c2">
  <div class="tabs" id="tabs"></div>
  <div class="knobs" id="knobs"></div>
  <div class="row">
@@ -124,6 +128,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="btn" id="chop">Chop to steps</button>
   <input type="file" id="file" accept="audio/*" hidden>
  </div>
+ </div></div>
  <div class="hint">Tap steps to place hits. Turn on Parameter lock, tap a step, then move a knob to change that step only. Press Space to play.</div>
 </div>
 </main>
@@ -150,7 +155,14 @@ S.tracks[12].steps[3].lk={tune:3};S.tracks[12].steps[10].lk={tune:-2};
 S.tracks[4].p.sr=.35;S.tracks[2].p.sr=.25;S.tracks[1].p.sd=.2;
 let ctx,master,noise,dly,dfb,dtn,rev,cho,clf,MD,MF,MCP,MMK,MW,MVOL,MAN,MAI;
 function mkChorus(){cho=ctx.createGain();clf=[];[[.017,1,-.8],[.024,1.27,.8]].forEach(([b,m,pn])=>{const d=ctx.createDelay(.1),l=ctx.createOscillator(),g=ctx.createGain(),pp=ctx.createStereoPanner(),o=ctx.createGain();d.delayTime.value=b;l.type="sine";l.connect(g);g.connect(d.delayTime);pp.pan.value=pn;o.gain.value=.8;cho.connect(d);d.connect(pp);pp.connect(o);o.connect(master);l.start();clf.push({l,g,m})})}
-function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();
+let IOSA=null;
+function iosAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ try{if(!IOSA){const n=800,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  IOSA=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));IOSA.loop=true;IOSA.setAttribute("playsinline","");IOSA.volume=.01}
+  IOSA.play().catch(()=>{})}catch(e){}}
+["pointerdown","touchend","keydown"].forEach(ev=>addEventListener(ev,()=>{iosAudio();if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})},{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})});
+function init(){if(ctx)return;iosAudio();ctx=new (window.AudioContext||window.webkitAudioContext)();
  master=ctx.createGain();master.gain.value=.8;
  MD=ctx.createWaveShaper();MF=ctx.createBiquadFilter();MCP=ctx.createDynamicsCompressor();MCP.knee.value=30;MMK=ctx.createGain();MVOL=ctx.createGain();MAN=ctx.createAnalyser();MAN.fftSize=2048;MAN.smoothingTimeConstant=.8;MAI=ctx.createAnalyser();MAI.fftSize=2048;MAI.smoothingTimeConstant=0;
  const sp=ctx.createChannelSplitter(2),mg=ctx.createChannelMerger(2),lim=ctx.createDynamicsCompressor();lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
