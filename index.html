@@ -28,6 +28,7 @@ button{cursor:pointer}
 .tr,#sqgrid .sl,.ch .nm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #songv{padding:4px 0}#sglist{display:flex;flex-direction:column;gap:6px;margin:8px 0}.sgr{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.sgnow{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:14px;min-height:44px}.sgnow .pb{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#10171b;background:var(--cur,#5eead4)}.sgnow.idle .pb{background:var(--panel2);color:inherit;opacity:.7}.sgnow small{display:block;opacity:.7;font-size:12px}
 .sgr.cur{border-color:var(--cur,#5eead4);box-shadow:0 0 0 1px var(--cur,#5eead4)}.sgn{width:22px;text-align:center;opacity:.6;font-size:13px}.sgr select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 4px;color:inherit;font:inherit}.sgr .lp{display:flex;align-items:center;gap:4px;margin-left:auto}.sgr .lp output{min-width:22px;text-align:center}.sgr .btn{padding:6px 9px}.sgt{font-size:12px;opacity:.75;min-width:34px;text-align:right}
+#nmenu{position:fixed;z-index:60;width:248px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}#nmenu[hidden]{display:none}.nmr{display:flex;align-items:center;gap:8px}.nmr input{flex:1;min-width:0}.nmr .btn{padding:8px 12px}.st,#sqgrid .sc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .brk{display:none}@media(max-width:900px){#swl,.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}@media(max-width:480px){.brk{display:block;flex-basis:100%;height:0}#swl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#swing{font-size:13px;padding:8px 0}.top{gap:6px}.top h1{margin-right:0!important}.top h1{font-size:18px}.top .bpm{gap:4px}.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .bpm input{width:46px;padding:8px 4px}.top .btn{padding-left:10px;padding-right:10px}#menubtn{padding-left:8px!important;padding-right:8px!important}}
 #recmode.on{background:#ff5a5a;border-color:#ff5a5a;color:#10171b;box-shadow:0 0 10px rgba(255,90,90,.7)}
 #logo{transition:color .25s;letter-spacing:.02em;margin-right:0!important}
@@ -125,6 +126,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="row"><button class="btn" id="sgadd">+ Add pattern</button><button class="btn" id="sgclr">Clear song</button></div>
   <div class="hint" id="sgh"></div>
  </div>
+<div id="nmenu" role="dialog" aria-label="Nudge step timing" hidden><div class="tmh" id="nmh"></div><div class="nmr"><button class="btn" id="nml" aria-label="Nudge earlier">◀</button><input type="range" id="nmr" min="-12" max="12" step="1" value="0" aria-label="Nudge amount"><button class="btn" id="nmp" aria-label="Nudge later">▶</button></div><div class="hint" id="nmv" style="margin:0;text-align:center"></div><div class="tmb"><button class="btn" id="nm0">Reset</button><button class="btn" id="nmd">Done</button></div></div>
 <div id="seqv" hidden>
   <div class="row"><b>Steps</b><label for="sqpat" class="sr">Pattern</label><select id="sqpat" aria-label="Pattern"></select><span class="hint" id="sqinfo"></span><button class="btn" id="sqmute" title="Tap track names to mute or unmute them" style="margin-left:auto">Track mute</button><button class="btn" id="sqsolo" title="Tap track names to solo or unsolo them">Track solo</button></div>
   <div id="sqwrap"><div id="sqgrid"></div></div>
@@ -178,7 +180,7 @@ const SWL=["Off","54%","58%","62%","66%","71%","75%"],SWR=[50,54,58,62,66,71,75]
 const DST=["Off","Pitch","Cutoff","Amp","Pan"],WAV=["Sine","Tri","Square","Saw"],SYN=["Free","4 bars","2 bars","1 bar","1/2","1/4","1/8","1/16","1/32","1/4T","1/8T","1/16T"],SYB=[0,16,8,4,2,1,.5,.25,.125,2/3,1/3,1/6],WT=["sine","triangle","square","sawtooth"];
 const lfo=n=>[["l"+n+"d","Target",0,4,1,0,DST],["l"+n+"w","Wave",0,3,1,0,WAV],["l"+n+"y","Sync",0,11,1,0,SYN],["l"+n+"s","Speed",0,1,.01,.3],["l"+n+"a","Depth",0,1,.01,0]];
 const PG={
- Source:[["tune","Tune",-24,24,1,0],["level","Level",0,1,.01,.8],["pan","Pan",-1,1,.01,0],["voice","Voices",0,1,1,0,["Poly","Mono"]],["slice","Slice",0,32,1,0],["start","Start",0,1,.01,0],["end","End",0,1,.01,1],["lstart","Loop start",0,1,.01,0],["lend","Loop end",0,1,.01,1]],
+ Source:[["tune","Tune",-24,24,1,0],["level","Level",0,1,.01,.8],["pan","Pan",-1,1,.01,0],["voice","Voices",0,1,1,0,["Poly","Mono"]],["tswg","Track swing",0,1,1,0,["Off","On"]],["tsa","Swing amount",50,75,1,58],["slice","Slice",0,32,1,0],["start","Start",0,1,.01,0],["end","End",0,1,.01,1],["lstart","Loop start",0,1,.01,0],["lend","Loop end",0,1,.01,1]],
  Amp:[["aa","Attack",0,1,.01,0],["ad","Decay",0,1,.01,.35],["ar","Release",0,1,.01,.15]],
  Filter:[["ftype","Type",0,2,1,0,["LP","HP","BP"]],["fslope","Slope",0,1,1,0,["12 dB","24 dB"]],["cut","Cutoff",0,1,.01,1],["res","Resonance",0,1,.01,0],["famt","Env amount",-1,1,.01,0],["fa","Attack",0,1,.01,0],["fd","Decay",0,1,.01,.3],["fr","Release",0,1,.01,.2]],
  "LFO 1":lfo(1),"LFO 2":lfo(2),
@@ -302,7 +304,7 @@ function tick(){const sd=60/$("bpm").value/4;fx();
  while(next<ctx.currentTime+.12){if(S.pos===0&&S.nq!==null){applyPat(S.nq);S.nq=null;S.dirty=1}
   if(S.pos===0&&songStep()){stop();return}
   const cyc=cycLen();if(S.pos>=cyc)S.pos=0;const s=S.pos,so=s%2?(SWR[G.swing|0]/100-.5)*2*sd:0;if(S.metro&&s%4===0)click(next,s%16===0);
-  S.tracks.forEach((tr,i)=>{const L=tr.steps.length,j=s%L,st=tr.steps[j],lp=S.loop*Math.ceil(cyc/L)+Math.floor(s/L);if(st.on&&ok(st.cond,lp)&&aud(i)){const mt=st.lk.mt||0,tt=mt?Math.max(next+so+mt*sd,ctx.currentTime+.002):next+so;trig(i,j,tt,sd);if(st.lk.pn&&!(tr.p.voice>0))st.lk.pn.forEach(n=>trig(i,j,tt,sd,{tune:n}))}});
+  S.tracks.forEach((tr,i)=>{const L=tr.steps.length,j=s%L,st=tr.steps[j],lp=S.loop*Math.ceil(cyc/L)+Math.floor(s/L);if(st.on&&ok(st.cond,lp)&&aud(i)){const so2=s%2?((tr.p.tswg>0?tr.p.tsa:SWR[G.swing|0])/100-.5)*2*sd:0,mt=st.lk.mt||0,tt=mt?Math.max(next+so2+mt*sd,ctx.currentTime+.002):next+so2;trig(i,j,tt,sd);if(st.lk.pn&&!(tr.p.voice>0))st.lk.pn.forEach(n=>trig(i,j,tt,sd,{tune:n}))}});
   q.push({s,t:next+so});next+=sd;S.pos=s+1>=cyc?0:s+1;if(S.pos===0)S.loop++}}
 function click(t,acc){try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=acc?1900:1300;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.22:.14,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.06)}catch(e){}}
 function cycLen(){let m=1;S.tracks.forEach(t=>{if(t.steps.length>m)m=t.steps.length});return m}
@@ -531,7 +533,7 @@ addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|SELECT/.test(e.targe
 /* UI */
 const T=$("tracks"),G2=$("grid"),K=$("knobs"),TB=$("tabs");let PAGE="Source";
 NAMES.forEach((n,i)=>{const b=document.createElement("button");b.className="tr";b.style.setProperty("--c",COL[i]);b.textContent=n;lpAttach(b,i);b.onclick=()=>{if(LPK)return;if(S.mm){toggleMute(i);paint();return}S.sel=i;S.ed=null;S.msg="";paint();init();ctx.resume();trig(i,-1,ctx.currentTime+.01,60/$("bpm").value/4)};b.ondragover=e=>{e.preventDefault();b.classList.add("drop")};b.ondragleave=()=>b.classList.remove("drop");b.ondrop=e=>{e.preventDefault();e.stopPropagation();b.classList.remove("drop");S.sel=i;S.ed=null;loadFile(e.dataTransfer.files[0])};T.appendChild(b)});
-S.pg=0;for(let i=0;i<16;i++){const b=document.createElement("button");b.className="st";b.textContent=i+1;b.setAttribute("aria-label","Step "+(i+1));b.onclick=()=>{const j=S.pg*16+i,st=S.tracks[S.sel].steps[j];if(!st)return;if(S.lock){S.ed=S.ed===j?null:j;if(S.ed!==null)st.on=true}else{st.on=!st.on;if(!st.on){st.lk={};st.cond="always"}if(S.ed===j)S.ed=null}paint()};G2.appendChild(b)}
+S.pg=0;for(let i=0;i<16;i++){const b=document.createElement("button");b.className="st";b.textContent=i+1;b.setAttribute("aria-label","Step "+(i+1));lpAttach(b,i,(k,x,y)=>openNM(S.sel,S.pg*16+k,x,y));b.onclick=()=>{if(LPK)return;const j=S.pg*16+i,st=S.tracks[S.sel].steps[j];if(!st)return;if(S.lock){S.ed=S.ed===j?null:j;if(S.ed!==null)st.on=true}else{st.on=!st.on;if(!st.on){st.lk={};st.cond="always"}if(S.ed===j)S.ed=null}paint()};G2.appendChild(b)}
 Object.keys(PG).forEach(n=>{const b=document.createElement("button");b.className="btn";b.textContent=n;b.onclick=()=>{PAGE=n;buildK();paint()};TB.appendChild(b)});
 const VW=document.createElement("button");VW.className="btn";VW.id="vw";VW.style.marginLeft="auto";VW.onclick=()=>{S.view=S.view==="sample"?"sound":"sample";paint()};TB.appendChild(VW);
 const RV=$("rvb"),LP=$("lpb");
@@ -722,8 +724,8 @@ function sqPaint(){if(SQ.n!==cycLen()||!SQ.cells.length)sqBuild();
  const sp=$("sqpat");if(!sp.options.length)for(let i=0;i<16;i++)sp.add(new Option("Pattern "+PL[i],i));sp.value=S.pat;$("sqinfo").textContent=S.nq!==null?"Next: "+PL[S.nq]:"";$("sqmute").classList.toggle("on",!!S.mm);$("sqsolo").classList.toggle("on",!!S.so);$("sqh").textContent=S.so?"Track solo is on. Tap a track name to solo or unsolo it. Soloed tracks play alone.":S.mm?(S.sc?"Scene "+S.sc+" mute is on. Tap a track name to mute or unmute it in scene "+S.sc+".":"Track mute is on. Tap a track name to mute or unmute it."):"Tap a step to toggle it. Drag across steps with a mouse to paint a row. Tap a track name to select it for the knobs. Steps past a track’s length are dimmed.";sqCur()}
 let LPK=false,TMI=null;
 function applyLook(){const c=i=>COL[i];[...T.children].forEach((b,i)=>b.style.setProperty("--c",c(i)));[...MX.children].forEach((d,i)=>d.style.setProperty("--c",c(i)));SQ.labels.forEach((l,i)=>l.style.setProperty("--c",c(i)));SQ.cells.forEach((row,i)=>row.forEach(b=>b.style.setProperty("--c",c(i))))}
-function lpAttach(el,i){let tm=0,x0=0,y0=0;el.addEventListener("contextmenu",e=>{e.preventDefault();openTM(i,e.clientX,e.clientY)});
- el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{tm=0;LPK=true;openTM(i,x0,y0)},500)});
+function lpAttach(el,i,open){open=open||openTM;let tm=0,x0=0,y0=0;el.addEventListener("contextmenu",e=>{e.preventDefault();open(i,e.clientX,e.clientY)});
+ el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{tm=0;LPK=true;open(i,x0,y0)},500)});
  const cancel=()=>{clearTimeout(tm);tm=0};el.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancel()});el.addEventListener("pointerup",()=>{cancel();if(LPK)setTimeout(()=>LPK=false,60)});el.addEventListener("pointercancel",cancel)}
 function openTM(i,x,y){TMI=i;const m=$("tmenu");$("tmh").textContent="Track "+(i+1)+" · "+ORIG[i];$("tmn").value=NAMES[i];tmSw();m.hidden=false;const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";m.style.top=Math.max(8,Math.min(innerHeight-h-8,y+12))+"px"}
 function tmSw(){const sw=$("tsw");if(!sw.children.length)ORC.forEach((c,k)=>{const b=document.createElement("button");b.style.background=c;b.setAttribute("aria-label","Colour "+(k+1));b.onclick=()=>{if(TMI!==null)setCol(ORC[k])};sw.appendChild(b)});[...sw.children].forEach((b,k)=>b.classList.toggle("on",TMI!==null&&COL[TMI].toLowerCase()===ORC[k]));if(TMI!==null)$("tmc").value=COL[TMI]}
@@ -734,6 +736,15 @@ $("tmr").onclick=()=>{if(TMI===null)return;NAMES[TMI]=ORIG[TMI];$("tmn").value=O
 $("tmd").onclick=()=>{$("tmenu").hidden=true;TMI=null};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("tmenu").hidden){$("tmenu").hidden=true;TMI=null}});
 addEventListener("pointerdown",e=>{const m=$("tmenu");if(!m.hidden&&!m.contains(e.target))setTimeout(()=>{m.hidden=true;TMI=null},0)},true);
+let NMI=null;const MSZ=24;
+function nmStep(){return NMI&&S.tracks[NMI.ti].steps[NMI.j]}
+function openNM(ti,j,x,y){if(!S.tracks[ti].steps[j])return;$("tmenu").hidden=true;NMI={ti,j};nmPaint();const m=$("nmenu");m.hidden=false;const w=m.offsetWidth,hh=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";m.style.top=Math.max(8,Math.min(innerHeight-hh-8,y+12))+"px"}
+function nmPaint(){const st=nmStep();if(!st)return;const v=Math.round((st.lk.mt||0)*MSZ);$("nmh").textContent=NAMES[NMI.ti]+" · step "+(NMI.j+1)+(st.on?"":" (step is off)");$("nmr").value=v;$("nmv").textContent=v===0?"On the grid":(v>0?"Later by ":"Earlier by ")+Math.abs(v)+"/"+MSZ+" of a step"}
+function nmSet(v){const st=nmStep();if(!st)return;v=Math.max(-12,Math.min(12,v));if(v)st.lk.mt=v/MSZ;else delete st.lk.mt;queueSave();paint();nmPaint()}
+$("nml").onclick=()=>{const st=nmStep();if(st)nmSet(Math.round((st.lk.mt||0)*MSZ)-1)};$("nmp").onclick=()=>{const st=nmStep();if(st)nmSet(Math.round((st.lk.mt||0)*MSZ)+1)};
+$("nmr").oninput=e=>nmSet(+e.target.value);$("nm0").onclick=()=>nmSet(0);$("nmd").onclick=()=>{$("nmenu").hidden=true;NMI=null};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("nmenu").hidden){$("nmenu").hidden=true;NMI=null}});
+addEventListener("pointerdown",e=>{const m=$("nmenu");if(!m.hidden&&!m.contains(e.target))setTimeout(()=>{m.hidden=true;NMI=null},0)},true);
 function labAct(i){if(S.so){const t=S.tracks[i];t.solo=!t.solo;paint();return}if(S.mm){toggleMute(i);paint();return}S.sel=i;S.ed=null;S.msg="";paint()}
 addEventListener("pointerup",()=>{const p=SQ.lp;if(!p)return;SQ.lp=null;clearTimeout(p.t);if(!p.fired)labAct(p.i);else{LPK=true;setTimeout(()=>LPK=false,60)}});
 addEventListener("pointermove",e=>{const p=SQ.lp;if(p&&!p.fired&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10){clearTimeout(p.t);SQ.lp=null}});
@@ -758,7 +769,13 @@ $("sglist").addEventListener("click",e=>{const d=e.target.closest(".sgr"),b=e.ta
 function sqCur(){if(!S.sv||!SQ.cells.length)return;SQ.cur.forEach(b=>b.classList.remove("cur"));SQ.cur=[];if(!S.playing||S.step==null)return;S.tracks.forEach((t,i)=>{const b=SQ.cells[i][S.step%t.steps.length];if(b){b.classList.add("cur");SQ.cur.push(b)}})}
 (function(){const g=$("sqgrid");
  const set=(b,m)=>{const t=+b.dataset.t,j=+b.dataset.j,s=S.tracks[t].steps[j];if(!s)return;s.on=!!m;if(!m){s.lk={};s.cond="always"}b.classList.toggle("on",!!m);b.classList.remove("lk")};
- g.addEventListener("pointerdown",e=>{const l=e.target.closest(".sl");if(l){const li=+l.dataset.t;if(e.pointerType==="mouse"){if(e.button===0)labAct(li);return}SQ.lp={i:li,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(SQ.lp){SQ.lp.fired=1;openTM(li,SQ.lp.x,SQ.lp.y)}},500)};return}const b=e.target.closest(".sc");if(!b)return;const t=+b.dataset.t,s=S.tracks[t].steps[+b.dataset.j];if(!s)return;const m=s.on?0:1;set(b,m);if(S.sel!==t){S.sel=t;S.ed=null;S.msg=""}SQ.drag=e.pointerType==="mouse"?{m,t}:null;SQ.dirty=1;if(!SQ.drag){SQ.dirty=0;queueSave();paint()}});
+ g.addEventListener("pointerdown",e=>{const l=e.target.closest(".sl");if(l){const li=+l.dataset.t;if(e.pointerType==="mouse"){if(e.button===0)labAct(li);return}SQ.lp={i:li,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(SQ.lp){SQ.lp.fired=1;openTM(li,SQ.lp.x,SQ.lp.y)}},500)};return}const b=e.target.closest(".sc");if(!b)return;
+  if(e.pointerType!=="mouse"){SQ.lp2={b,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(SQ.lp2){SQ.lp2.fired=1;openNM(+b.dataset.t,+b.dataset.j,SQ.lp2.x,SQ.lp2.y)}},500)};return}
+  if(e.button!==0)return;cellDown(b,true)});
+ const cellDown=(b,mouse)=>{const t=+b.dataset.t,s=S.tracks[t].steps[+b.dataset.j];if(!s)return;const m=s.on?0:1;set(b,m);if(S.sel!==t){S.sel=t;S.ed=null;S.msg=""}SQ.drag=mouse?{m,t}:null;SQ.dirty=1;if(!SQ.drag){SQ.dirty=0;queueSave();paint()}};
+ g.addEventListener("contextmenu",e=>{const b=e.target.closest(".sc");if(b){e.preventDefault();openNM(+b.dataset.t,+b.dataset.j,e.clientX,e.clientY)}});
+ addEventListener("pointerup",()=>{const p=SQ.lp2;if(!p)return;SQ.lp2=null;clearTimeout(p.t);if(!p.fired)cellDown(p.b,false);else{LPK=true;setTimeout(()=>LPK=false,60)}});
+ addEventListener("pointermove",e=>{const p=SQ.lp2;if(p&&!p.fired&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10){clearTimeout(p.t);SQ.lp2=null}});
  g.addEventListener("pointermove",e=>{if(!SQ.drag)return;const b=document.elementFromPoint(e.clientX,e.clientY);if(b&&b.classList&&b.classList.contains("sc")&&+b.dataset.t===SQ.drag.t)set(b,SQ.drag.m)});
  addEventListener("pointerup",()=>{if(SQ.drag||SQ.dirty){SQ.drag=null;SQ.dirty=0;queueSave();paint()}});
  $("sqpat").onchange=e=>{const i=+e.target.value;if(S.playing){S.nq=(i===S.pat||S.nq===i)?null:i}else applyPat(i);paint()}})();
