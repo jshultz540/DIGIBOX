@@ -31,6 +31,7 @@ button{cursor:pointer}
 .sgr.cur{border-color:var(--cur,#5eead4);box-shadow:0 0 0 1px var(--cur,#5eead4)}.sgn{width:22px;text-align:center;opacity:.6;font-size:13px}.sgr select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 4px;color:inherit;font:inherit}.sgr .lp{display:flex;align-items:center;gap:4px;margin-left:auto}.sgr .lp output{min-width:22px;text-align:center}.sgr .btn{padding:6px 9px}@media(max-width:480px){.sgr .lp .hint{display:none}.sgt{min-width:28px}}.sgt{font-size:12px;opacity:.75;min-width:34px;text-align:right}
 #nmenu{position:fixed;z-index:60;width:248px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.55)}#nmenu[hidden]{display:none}.nmr{display:flex;align-items:center;gap:8px}.nmr input{flex:1;min-width:0}.nmr .btn{padding:8px 12px}.st,#sqgrid .sc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #xpanel{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}#xpanel select,#xpanel input{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 6px;color:inherit;font:inherit}
+#sgrow,#sqrow,#mixhd{margin:0 0 8px!important;min-height:44px;align-items:center}#songv{padding:0!important}#mixhd[hidden]{display:none!important}
 .brk{display:none}@media(max-width:900px){#swl,.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}@media(max-width:720px){.brk{display:block;flex-basis:100%;height:0}}@media(max-width:480px){#swl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#swing{font-size:13px;padding:8px 0}.top{gap:6px}.top h1{margin-right:0!important}.top h1{font-size:18px}.top .bpm{gap:4px}.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .bpm input{width:46px;padding:8px 4px}.top .btn{padding-left:10px;padding-right:10px}#menubtn{padding-left:8px!important;padding-right:8px!important}}
 #recmode.on{background:#ff5a5a;border-color:#ff5a5a;color:#10171b;box-shadow:0 0 10px rgba(255,90,90,.7)}
 #logo{transition:color .25s;letter-spacing:.02em;margin-right:0!important}
@@ -118,10 +119,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
    <span class="hint" id="svs"></span>
   </div>
  </div>
+ <div class="row" id="mixhd" hidden style="justify-content:flex-start"></div>
  <div id="mixer" hidden></div>
  <div id="tmenu" role="dialog" aria-label="Track name and colour" hidden><div class="tmh" id="tmh"></div><input id="tmn" maxlength="12" aria-label="Track name" placeholder="Track name"><div class="tsw" id="tsw"></div><label class="tcu">Custom colour <input type="color" id="tmc"></label><div class="tmb"><button class="btn" id="tmr" title="Restore the original name and colour">Reset name and colour</button><button class="btn" id="tmd">Done</button></div><button class="btn" id="tmx" title="Reset the sound, sample, name, colour and this pattern's steps for this track">Reset track completely…</button></div>
 <div id="songv" hidden>
-  <div class="row"><b>Song</b><button class="btn" id="sgon" aria-pressed="false" title="When on, Play follows this list of patterns">Song mode</button><button class="btn" id="sgrep" aria-pressed="true" title="Start again from the top after the last pattern">Repeat</button></div>
+  <div class="row" id="sgrow"><b>Song</b><button class="btn" id="sgon" aria-pressed="false" title="When on, Play follows this list of patterns">Song mode</button><button class="btn" id="sgrep" aria-pressed="true" title="Start again from the top after the last pattern">Repeat</button></div>
   <div class="sgnow" id="sgnow" aria-live="polite"></div>
   <div id="sglist"></div>
   <div class="row"><button class="btn" id="sgadd">+ Add pattern</button><button class="btn" id="sgclr">Clear song</button></div>
@@ -135,7 +137,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  </div>
 <div id="nmenu" role="dialog" aria-label="Nudge step timing" hidden><div class="tmh" id="nmh"></div><div class="nmr"><button class="btn" id="nml" aria-label="Nudge earlier">◀</button><input type="range" id="nmr" min="-12" max="12" step="1" value="0" aria-label="Nudge amount"><button class="btn" id="nmp" aria-label="Nudge later">▶</button></div><div class="hint" id="nmv" style="margin:0;text-align:center"></div><div class="tmb"><button class="btn" id="nm0">Reset</button><button class="btn" id="nmd">Done</button></div></div>
 <div id="seqv" hidden>
-  <div class="row"><b>Steps</b><label for="sqpat" class="sr">Pattern</label><select id="sqpat" aria-label="Pattern"></select><span class="hint" id="sqinfo"></span><button class="btn" id="sqmute" title="Tap track names to mute or unmute them" style="margin-left:auto">Mute</button><button class="btn" id="sqsolo" title="Tap track names to solo or unsolo them">Solo</button></div>
+  <div class="row" id="sqrow"><b>Steps</b><label for="sqpat" class="sr">Pattern</label><select id="sqpat" aria-label="Pattern"></select><span class="hint" id="sqinfo"></span><button class="btn" id="sqmute" title="Tap track names to mute or unmute them" style="margin-left:auto">Mute</button><button class="btn" id="sqsolo" title="Tap track names to solo or unsolo them">Solo</button></div>
   <div id="sqwrap"><div id="sqgrid"></div></div>
   <div class="hint" id="sqh"></div>
  </div>
@@ -636,7 +638,7 @@ function buildMix(){MX.innerHTML="";S.tracks.forEach((t,i)=>{const d=document.cr
 function mixPaint(){[...MX.children].forEach((d,i)=>{const t=S.tracks[i],q=s=>d.querySelector(s),pn=t.p.pan;q(".nm").textContent=NAMES[i];d.classList.toggle("sel",i===S.sel);q(".pn").value=pn;
   q(".po").textContent=Math.abs(pn)<.02?"C":(pn<0?"L":"R")+Math.round(Math.abs(pn)*100);q(".fd").value=t.p.level;q(".vo").textContent=Math.round(t.p.level*100);q(".m").classList.toggle("on",!!t.mute);q(".s").classList.toggle("on",!!t.solo);q(".m").setAttribute("aria-pressed",!!t.mute);q(".s").setAttribute("aria-pressed",!!t.solo);const so=S.tracks.some(x=>x.solo);d.classList.toggle("dim",!!t.mute||(so&&!t.solo));q(".nm").title=NAMES[i]})}
 function showView(v){S.mix=v==="mix";S.sv=v==="seq";S.gv=v==="song";$("mixer").hidden=!S.mix;$("seqv").hidden=!S.sv;$("songv").hidden=!S.gv;$("seq").hidden=v!=="main";$("mixbtn").classList.toggle("on",S.mix);$("seqbtn").classList.toggle("on",S.sv);$("songbtn").classList.toggle("on",S.gv);if(S.gv)sgBuild();placePlay();paint()}
-function placePlay(){const pl=$("play"),main=!S.mix&&!S.sv&&!S.gv,dest=main?$("tp"):document.querySelector(".top");if(pl.parentNode!==dest){if(main)dest.insertBefore(pl,dest.firstChild);else dest.insertBefore(pl,$("menu"))}}
+function placePlay(){const pl=$("play"),dest=S.gv?$("sgrow"):S.sv?$("sqrow"):S.mix?$("mixhd"):$("tp");$("mixhd").hidden=!S.mix;if(pl.parentNode!==dest){if(dest===$("tp"))dest.insertBefore(pl,dest.firstChild);else dest.insertBefore(pl,dest.firstChild)}}
 $("mixbtn").onclick=()=>showView(S.mix?"main":"mix");$("seqbtn").onclick=()=>showView(S.sv?"main":"seq");$("songbtn").onclick=()=>showView(S.gv?"main":"song");
 const PB=$("pats"),PL="ABCDEFGHIJKLMNOP",blank=()=>Array.from({length:16},()=>Array.from({length:N},()=>({on:false,cond:"always",lk:{}})));
 S.pats=Array.from({length:16},(_,n)=>n?blank():S.tracks.map(t=>t.steps));S.pat=0;S.nq=null;S.clip=null;S.pm=Array.from({length:16},()=>S.tracks.map(()=>false));
