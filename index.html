@@ -25,6 +25,7 @@ button{cursor:pointer}
 .bpm{display:flex;align-items:center;gap:6px}
 @media(max-width:480px){.top{gap:6px}.top h1{margin-right:0!important}.top h1{font-size:18px}.top .bpm{gap:4px}.top .bpm label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .bpm input{width:46px;padding:8px 4px}.top .btn{padding-left:10px;padding-right:10px}#menubtn{padding-left:8px!important;padding-right:8px!important}}
 #recmode.on{background:#ff5a5a;border-color:#ff5a5a;color:#10171b;box-shadow:0 0 10px rgba(255,90,90,.7)}
+#logo{transition:color .25s;letter-spacing:.02em}
 #robot{width:24px;height:28px;image-rendering:pixelated;flex:none;align-self:center}
 @media(max-width:480px){.top h1{font-size:15px}.top{gap:3px}#metro,#menubtn,#mixbtn{padding-left:6px!important;padding-right:6px!important}#robot{width:22px;height:26px}.top .bpm input{width:46px}#play{min-width:0!important;padding-left:10px!important;padding-right:10px!important}}
 #menu{position:absolute;z-index:20;top:100%;left:0;margin-top:-6px;display:flex;flex-direction:column;gap:8px;padding:10px;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}#menu[hidden]{display:none}#menu .hint{margin:0;min-height:1em}#pname,#len{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;color:inherit;font:inherit}#len{text-align:center}#pname::placeholder{color:var(--dim)}
@@ -75,9 +76,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <body>
 <main class="box">
  <div class="top">
-  <h1>Digibox</h1>
-  <button class="btn" id="menubtn" aria-haspopup="true" aria-expanded="false" aria-label="Project menu" title="Project menu">⋯</button>
+  <h1 id="logo">DIGIBOX</h1>
   <canvas id="robot" width="12" height="14" role="img" aria-label="Dancing robot"></canvas>
+  <button class="btn" id="menubtn" aria-haspopup="true" aria-expanded="false" aria-label="Project menu" title="Project menu">⋯</button>
   <div class="bpm"><label for="bpm">Tempo</label><input id="bpm" title="Tempo (BPM)" type="number" min="40" max="240" value="112"></div>
   <button class="btn" id="metro" aria-pressed="false" aria-label="Metronome" title="Metronome: click on every beat while playing">♩</button>
   <button class="btn" id="mixbtn" style="margin-left:auto">Mixer</button>
@@ -578,7 +579,7 @@ let FSIG="";
 function follow(force){if(S.mix||S.ed!==null&&!force)return;const sig=JSON.stringify(elk(S.tracks[S.sel]))+S.sel+PAGE;if(sig===FSIG&&!force)return;FSIG=sig;knobPaint();scope()}
 function paint(){if(!S.mix)renderWave();const tr=S.tracks[S.sel],c=COL[S.sel],st=S.ed!==null?tr.steps[S.ed]:null;
  [...T.children].forEach((b,i)=>{b.classList.toggle("muted",!!S.tracks[i].mute);b.classList.toggle("sel",i===S.sel);b.textContent=NAMES[i];b.title=NAMES[i]});
- G2.style.setProperty("--c",c);K.style.setProperty("--cur",c);
+ G2.style.setProperty("--c",c);$("logo").style.color=c;K.style.setProperty("--cur",c);
  {const L=tr.steps.length;S.pg=Math.max(0,Math.min(S.pg,Math.ceil(L/16)-1));if(S.ed!==null&&S.ed>=L)S.ed=null;
  [...G2.children].forEach((b,i)=>{const j=S.pg*16+i,s=tr.steps[j];b.style.visibility=s?"visible":"hidden";b.textContent=j+1;b.setAttribute("aria-label","Step "+(j+1));if(!s)return;b.classList.toggle("on",s.on);b.classList.toggle("lk",Object.keys(s.lk).length>0||s.cond!=="always");b.classList.toggle("ed",S.ed===j)});
  if(document.activeElement!==$("len"))$("len").value=L;$("pgs").style.display=L>16?"flex":"none";[...$("pgs").children].forEach((b,k)=>{if(k<4){b.style.display=k*16<L?"":"none";b.classList.toggle("on",k===S.pg)}else b.classList.toggle("on",S.follow)});paintCur()}
