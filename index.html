@@ -135,6 +135,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  </div>
  <div class="hint" id="hint"></div>
  <div id="keys" hidden></div>
+ <div class="row" id="arprow" hidden><button class="btn" id="arpon" aria-pressed="false" title="Arpeggiator: held keys play one after another">Arp</button><button class="btn" id="arphold" aria-pressed="false" title="Hold: keep the notes playing after you let go. Playing a new chord replaces them.">Hold</button><select id="arpmode" aria-label="Arp mode"><option value="0">Up</option><option value="1">Up Down</option><option value="2">Random</option></select><select id="arprate" aria-label="Arp rate"></select></div>
  <div class="row">
   <button class="btn" id="lockmode">Parameter lock</button>
   <button class="btn" id="recmode" title="Record knob moves onto the steps while the pattern plays">Rec</button>
@@ -551,8 +552,8 @@ SC.ondragover=e=>{e.preventDefault();SC.classList.add("drop")};SC.ondragleave=()
 SC.ondrop=e=>{e.preventDefault();SC.classList.remove("drop");loadFile(e.dataTransfer.files[0])};
 addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>e.preventDefault());
 const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],KM={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,";":16};S.oct=0;S.chrom=false;
-function note(sm,vel){init();ctx.resume();const tr=S.tracks[S.sel],tu=Math.max(-24,Math.min(24,tr.p.tune+sm)),lv=vel!=null?Math.max(.01,Math.min(1,tr.p.level*vel)):null,ov={tune:tu};if(lv!==null)ov.level=lv;trig(S.sel,-1,ctx.currentTime+.005,60/$("bpm").value/4,ov);
- if(S.lock&&S.ed!==null){putNote(tr,S.ed,tu,lv,"L"+S.sel+":"+S.ed);paint()}else if(S.playing&&S.rec)recNote(tr,tu,lv)}
+function note(sm,vel,at){init();ctx.resume();const ti=S.sel,tr=S.tracks[ti],tu=Math.max(-24,Math.min(24,tr.p.tune+sm)),lv=vel!=null?Math.max(.01,Math.min(1,tr.p.level*vel)):null,ov={tune:tu};if(lv!==null)ov.level=lv;trig(ti,-1,at||ctx.currentTime+.005,60/$("bpm").value/4,ov);
+ const rec=()=>{if(S.lock&&S.ed!==null){putNote(tr,S.ed,tu,lv,"L"+ti+":"+S.ed);paint()}else if(S.playing&&S.rec)recNote(tr,tu,lv)};if(at)setTimeout(rec,Math.max(0,(at-ctx.currentTime)*1000));else rec()}
 let RCN=null;
 function putNote(tr,idx,tu,lv,key){const s=tr.steps[idx],poly=!(tr.p.voice>0),now=ctx.currentTime,add=poly&&RCN&&RCN.k===key&&s.on&&(key[0]!=="L"||now-RCN.t<.7);RCN={k:key,t:now};
  if(add){const all=[s.lk.tune,...(s.lk.pn||[])];if(!all.includes(tu))s.lk.pn=[...(s.lk.pn||[]),tu];return}
@@ -560,7 +561,8 @@ function putNote(tr,idx,tu,lv,key){const s=tr.steps[idx],poly=!(tr.p.voice>0),no
 function recNote(tr,tu,lv){const j=curIdx(tr);if(j===null)return;const sd=60/$("bpm").value/4,L=tr.steps.length;let f=S.stT!=null?(ctx.currentTime-S.stT)/sd:0;f=Math.max(0,Math.min(.999,f));const g=QG[G.qg|0][1],P=j+f,Q=G.qon?Math.round(P/g)*g:P;let st=Math.floor(Q+1e-6),mt=Q-st;if(mt>=.5){st++;mt-=1}if(Math.abs(mt)<.001)mt=0;const ix=((st%L)+L)%L,s=tr.steps[ix];putNote(tr,ix,tu,lv,S.sel+":"+ix+":"+S.loop);if(mt)s.lk.mt=mt;else delete s.lk.mt;paint()}
 function buildKeys(){const kb=$("keys");kb.innerHTML="";let w=0;for(let s=-12;s<=12;s++){const n=(s+12)%12,blk=[1,3,6,8,10].includes(n),b=document.createElement("button");b.setAttribute("aria-label","Note "+NN[n]);
   if(blk){b.className="bk";b.style.left="calc("+w*100/15+"% - 2%)"}else{b.className="wk"+(s===0?" root":"");b.textContent=n===0?"C":"";w++}
-  b.onpointerdown=e=>{e.preventDefault();note(s+S.oct*12)};kb.appendChild(b)}}
+  b.onpointerdown=e=>{e.preventDefault();const id="k"+s+"_"+e.pointerId;PK.set(e.pointerId,id);noteOn(s+S.oct*12,undefined,id)};kb.appendChild(b)}}
+const PK=new Map();["pointerup","pointercancel"].forEach(ev=>addEventListener(ev,e=>{const id=PK.get(e.pointerId);if(id){PK.delete(e.pointerId);noteOff(id)}}));
 let MA=null,MID="off",MOCT=0;
 for(let o=-3;o<=3;o++)$("midoct").add(new Option((o>0?"+":"")+o,o,false,o===0));
 function midiSt(t){$("midis").textContent=t}
@@ -569,14 +571,33 @@ async function midiInit(){if(MA)return true;if(!navigator.requestMIDIAccess){mid
 function midiList(){const sel=$("midin"),cur=MID;sel.innerHTML="";sel.add(new Option("Off","off"));if(!MA)return;sel.add(new Option("All inputs","all"));MA.inputs.forEach(i=>sel.add(new Option(i.name||i.id,i.id)));if([...sel.options].some(o=>o.value===cur))sel.value=cur;else{sel.value="off";MID="off"}midiBind();
  const n=MA.inputs.size;midiSt(MID==="off"?(n?n+" device"+(n>1?"s":"")+" found.":"No MIDI devices found. Plug one in."):"Listening. Play notes to hear the selected track. Turn on Chromatic, then Rec and play to record.")}
 function midiBind(){if(!MA)return;MA.inputs.forEach(i=>{i.onmidimessage=(MID==="all"||MID===i.id)?midiMsg:null})}
-function midiMsg(e){const d=e.data,s=d[0]&0xf0;if(s===0x90&&d[2]>0){const sm=d[1]-60+MOCT*12;note(sm,d[2]/127)}}
+function midiMsg(e){const d=e.data,s=d[0]&0xf0;if(s===0x90&&d[2]>0)noteOn(d[1]-60+MOCT*12,d[2]/127,"m"+d[1]);else if(s===0x80||s===0x90)noteOff("m"+d[1])}
 $("midin").onchange=async e=>{const v=e.target.value;MID=v;midiBind();try{localStorage.setItem("digibox.midi",v)}catch(x){}midiList()};
 $("midin").onfocus=$("midin").onmousedown=async()=>{if(!MA){await midiInit();midiList()}};
 $("midoct").onchange=e=>{MOCT=+e.target.value;try{localStorage.setItem("digibox.moct",MOCT)}catch(x){}};
 (async()=>{let v=null,o=0;try{v=localStorage.getItem("digibox.midi");o=+localStorage.getItem("digibox.moct")||0}catch(x){}MOCT=Math.max(-3,Math.min(3,o));$("midoct").value=MOCT;if(v&&v!=="off"&&navigator.requestMIDIAccess&&await midiInit()){MID=v;midiList();$("midin").value=MID}})();
-$("chrom").onclick=()=>{S.chrom=!S.chrom;$("keys").hidden=!S.chrom;$("chrom").classList.toggle("on",S.chrom);S.msg=S.chrom?"Chromatic keys: play with A to ; (white) and W E T Y U O P (black). Z and X shift the octave. Notes only play, so you can jam along. Turn on Rec to record them onto the current step while the sequencer runs. In Parameter lock, they set the selected step.":"";paint()};
+const ARR=[["1/4",4],["1/8",2],["1/16",1],["1/32",.5],["1/16T",2/3],["1/8T",4/3]],ARP={on:false,hold:false,mode:0,rate:2,held:[],down:new Set(),i:0,dir:1,nx:null};
+ARR.forEach(([n],i)=>$("arprate").add(new Option(n,i,false,i===2)));
+function arpUI(){$("arpon").classList.toggle("on",ARP.on);$("arpon").setAttribute("aria-pressed",ARP.on);$("arphold").classList.toggle("on",ARP.hold);$("arphold").setAttribute("aria-pressed",ARP.hold)}
+function arpClear(){ARP.held=[];ARP.down.clear();ARP.nx=null;ARP.i=0;ARP.dir=1}
+function noteOn(sm,vel,id){if(!ARP.on){note(sm,vel);return}init();ctx.resume();if(ARP.hold&&ARP.down.size===0){ARP.held=[];ARP.nx=null}if(!ARP.held.length){ARP.i=0;ARP.dir=1}ARP.held.push({sm,v:vel,id});ARP.down.add(id)}
+function noteOff(id){if(!ARP.on||!ARP.down.has(id))return;ARP.down.delete(id);if(!ARP.hold){ARP.held=ARP.held.filter(h=>h.id!==id);if(!ARP.held.length)ARP.nx=null}}
+addEventListener("blur",()=>{if(ARP.on){ARP.down.clear();if(!ARP.hold){ARP.held=[];ARP.nx=null}}});
+function arpTick(){if(!ARP.on||!ctx||!ARP.held.length){ARP.nx=null;return}const sd=60/$("bpm").value/4,iv=sd*ARR[ARP.rate][1];
+ if(ARP.nx===null)ARP.nx=S.playing?Math.max(next,ctx.currentTime+.005):ctx.currentTime+.01;
+ while(ARP.nx<ctx.currentTime+.12&&ARP.held.length){const L=[...ARP.held].sort((a,b)=>a.sm-b.sm),n=L.length;let k;
+  if(ARP.mode===2)k=Math.floor(Math.random()*n);
+  else if(ARP.mode===1&&n>1){const sq=[];for(let x=0;x<n;x++)sq.push(x);for(let x=n-2;x>0;x--)sq.push(x);k=sq[ARP.i%sq.length];ARP.i++}
+  else{k=ARP.i%n;ARP.i++}
+  k=Math.max(0,Math.min(n-1,k));note(L[k].sm,L[k].v,ARP.nx);ARP.nx+=iv}}
+setInterval(arpTick,25);
+$("arpon").onclick=()=>{ARP.on=!ARP.on;arpClear();S.msg=ARP.on?"Arp is on. Hold keys to arpeggiate them. Turn on Hold to keep the notes going after you let go.":"";arpUI();paint()};
+$("arphold").onclick=()=>{ARP.hold=!ARP.hold;if(!ARP.hold){ARP.held=ARP.held.filter(h=>ARP.down.has(h.id));if(!ARP.held.length)ARP.nx=null}S.msg=ARP.hold?"Hold is on. The notes keep playing after you let go. Play a new chord to replace them.":"";arpUI();paint()};
+$("arpmode").onchange=e=>{ARP.mode=+e.target.value;ARP.i=0;ARP.dir=1};$("arprate").onchange=e=>{ARP.rate=+e.target.value;ARP.nx=null};
+$("chrom").onclick=()=>{S.chrom=!S.chrom;$("keys").hidden=!S.chrom;$("arprow").hidden=!S.chrom;if(!S.chrom&&ARP.on){ARP.on=false;arpClear();arpUI()};$("chrom").classList.toggle("on",S.chrom);S.msg=S.chrom?"Chromatic keys: play with A to ; (white) and W E T Y U O P (black). Z and X shift the octave. Notes only play, so you can jam along. Turn on Rec to record them onto the current step while the sequencer runs. In Parameter lock, they set the selected step.":"";paint()};
 addEventListener("keydown",e=>{if(!S.chrom||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
- if(k==="z"||k==="x"){S.oct=Math.max(-2,Math.min(2,S.oct+(k==="x"?1:-1)));S.msg="Octave "+(S.oct>0?"+":"")+S.oct;paint()}else if(k in KM)note(KM[k]+S.oct*12)});
+ if(k==="z"||k==="x"){S.oct=Math.max(-2,Math.min(2,S.oct+(k==="x"?1:-1)));S.msg="Octave "+(S.oct>0?"+":"")+S.oct;paint()}else if(k in KM)noteOn(KM[k]+S.oct*12,undefined,"c"+k)});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k in KM)noteOff("c"+k)});
 $("sl").onchange=e=>{S.tracks[S.sel].sl=+e.target.value;paint()};
 $("chop").onclick=()=>{const t=S.tracks[S.sel];if(!t.buf||!t.sl)return;t.steps.forEach((s,i)=>{s.lk={};s.cond="always";s.on=i<t.sl;if(s.on)s.lk.slice=i+1});S.ed=null;S.msg="Chopped into "+Math.min(t.sl,16)+" steps. In Parameter lock, change a step's Slice knob to rearrange.";paint()};
 const MX=$("mixer");S.mix=false;
