@@ -141,7 +141,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="tracks" id="tracks"></div>
  <div class="grid" id="grid"></div>
  <div class="row" id="lenrow">
-  <div class="kv"><label for="len">Length</label><button class="btn" id="lenm" aria-label="Shorter">−</button><input type="number" id="len" min="1" max="64" value="16" style="width:64px"><button class="btn" id="lenp" aria-label="Longer">+</button></div>
+  <div class="kv"><label for="len">Length</label><button class="btn" id="lenm" aria-label="Shorter">−</button><input type="number" id="len" min="1" max="64" value="16" style="width:64px"><button class="btn" id="lenp" aria-label="Longer">+</button><button class="btn" id="dbl" title="Double this track's length and copy its steps and locks into the new half">Double</button></div>
   <div class="kv" id="pgs"></div>
   <button class="btn" id="lenall" title="Give every track in this pattern the same length">Length to all tracks</button><button class="btn" id="clrtrk" title="Clear this track's steps in this pattern; the sound is untouched">Clear track</button>
  </div>
@@ -686,10 +686,11 @@ function loadSaved(){dbGet().then(d=>{if(d&&d.v===1&&d.pats&&d.pats.length===16)
 S.follow=true;
 function paintCur(){const c=curIdx(S.tracks[S.sel]);if(S.follow&&S.playing&&c!==null&&Math.floor(c/16)!==S.pg){S.pg=Math.floor(c/16);paint();return}[...G2.children].forEach((b,i)=>b.classList.toggle("cur",c!==null&&S.pg*16+i===c))}
 function setLen(a,n){n=Math.max(1,Math.min(64,Math.round(n)||16));while(a.length<n)a.push({on:false,cond:"always",lk:{}});if(a.length>n)a.length=n}
+function lenDouble(){const tr=S.tracks[S.sel],a=tr.steps,L=a.length;if(L>=64)return;const n=Math.min(64,L*2);setLen(a,n);for(let j=L;j<n;j++)a[j]=JSON.parse(JSON.stringify(a[j-L]));S.msg="Doubled "+NAMES[S.sel]+" to "+n+" steps. The first "+L+" steps were copied into the new half.";S.dirty=1;queueSave();paint()}
 function lenSet(n,all){const tr=S.tracks[S.sel];if(all)S.tracks.forEach(t=>setLen(t.steps,n));else setLen(tr.steps,n);S.dirty=1;paint()}
 (function(){const P=$("pgs");for(let k=0;k<4;k++){const b=document.createElement("button");b.className="btn";b.textContent=(k*16+1)+"–"+(k*16+16);b.onclick=()=>{S.pg=k;S.follow=false;paint()};P.appendChild(b)}
  const f=document.createElement("button");f.className="btn";f.id="pgfol";f.textContent="Follow";f.title="Show the bank that is playing";f.onclick=()=>{S.follow=!S.follow;paint()};P.appendChild(f)
- $("len").onchange=e=>lenSet(+e.target.value);$("lenm").onclick=()=>lenSet(S.tracks[S.sel].steps.length-1);$("lenp").onclick=()=>lenSet(S.tracks[S.sel].steps.length+1);$("lenall").onclick=()=>lenSet(S.tracks[S.sel].steps.length,true)})();
+ $("len").onchange=e=>lenSet(+e.target.value);$("lenm").onclick=()=>lenSet(S.tracks[S.sel].steps.length-1);$("lenp").onclick=()=>lenSet(S.tracks[S.sel].steps.length+1);$("lenall").onclick=()=>lenSet(S.tracks[S.sel].steps.length,true);$("dbl").onclick=lenDouble})();
 function knobPaint(){const tr=S.tracks[S.sel],lkm=elk0(tr),scd=S.sc?tr["sc"+S.sc]:(scMix(S.sel)||{});
  PG[PAGE].forEach(([k,l,mn,mx,sp,df,op,g])=>{const lk=!g&&k in lkm,v=g?G[k]:(lk?lkm[k]:(k in scd?scd[k]:tr.p[k]));$("k_"+k).classList.toggle("scened",!g&&(k in tr.scA||k in tr.scB));$("i_"+k).value=v;
   if(!op)$("o_"+k).textContent=(mx<=1&&mn>-2)?Math.round(v*100):(v>0&&mn<0?"+":"")+(+v).toFixed(sp<1?2:0);$("k_"+k).classList.toggle("locked",!!lk)});
@@ -701,7 +702,7 @@ function paint(){if(!S.mix&&!S.sv&&!S.gv)renderWave();const tr=S.tracks[S.sel],c
  G2.style.setProperty("--c",c);$("logo").style.color=c;K.style.setProperty("--cur",c);
  {const L=tr.steps.length;S.pg=Math.max(0,Math.min(S.pg,Math.ceil(L/16)-1));if(S.ed!==null&&S.ed>=L)S.ed=null;
  [...G2.children].forEach((b,i)=>{const j=S.pg*16+i,s=tr.steps[j];b.style.visibility=s?"visible":"hidden";b.textContent=j+1;b.setAttribute("aria-label","Step "+(j+1));if(!s)return;b.classList.toggle("on",s.on);b.classList.toggle("lk",Object.keys(s.lk).length>0||s.cond!=="always");b.classList.toggle("ed",S.ed===j)});
- if(document.activeElement!==$("len"))$("len").value=L;$("pgs").style.display=L>16?"flex":"none";[...$("pgs").children].forEach((b,k)=>{if(k<4){b.style.display=k*16<L?"":"none";b.classList.toggle("on",k===S.pg)}else b.classList.toggle("on",S.follow)});paintCur()}
+ if(document.activeElement!==$("len"))$("len").value=L;$("dbl").disabled=L>=64;$("pgs").style.display=L>16?"flex":"none";[...$("pgs").children].forEach((b,k)=>{if(k<4){b.style.display=k*16<L?"":"none";b.classList.toggle("on",k===S.pg)}else b.classList.toggle("on",S.follow)});paintCur()}
  $("lockmode").classList.toggle("on",S.lock);$("recmode").classList.toggle("on",!!S.rec);$("metro").classList.toggle("on",!!S.metro);$("qon").classList.toggle("on",!!G.qon);$("swing").value=G.swing|0;$("swing").classList.toggle("on",(G.swing|0)>0);$("qon").setAttribute("aria-pressed",!!G.qon);$("qg").value=G.qg|0;$("qg").disabled=!G.qon;$("metro").setAttribute("aria-pressed",!!S.metro);$("clrauto").disabled=!S.lastK;if(S.lastK)$("clrauto").textContent="Clear "+pLabel(S.lastK);$("mutemode").classList.toggle("on",!!S.mm);$("solomode").classList.toggle("on",!!S.so);$("sl").value=tr.sl||0;$("sl").disabled=!tr.buf;$("chop").disabled=!(tr.buf&&tr.sl);$("keys").style.setProperty("--c",c);
  $("cond").value=st?st.cond:"always";$("cond").disabled=!st;$("clearlk").disabled=!st;
  knobPaint();
