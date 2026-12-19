@@ -197,7 +197,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <li><b>Select all</b> selects every track at its current length (Shift-click track names to pick several). <b>Double</b> doubles the length of the selected tracks and copies their steps into the new half, up to 64 steps.</li><li><b>Euclid</b> fills a row with evenly spread hits.</li></ul></section>
 <section><h3>Knobs and sliders</h3><ul>
 <li><b>Double-click or double-tap any slider</b> to snap it back to its default.</li>
-<li><b>Filter</b> toggles Filter 1 and Filter 2. <b>LFO</b> cycles LFO 1 and LFO 2. <b>Master Send FX</b> is its own page for the shared delay, reverb and chorus settings. On the <b>Master</b> page, the buttons on the display switch between <b>Meters</b>, a four-band <b>EQ</b> (drag the numbered dots, scroll over a dot to change its Q) and the <b>Comp</b>ressor (drag T for threshold and R for ratio). Each view has its own knobs below. The compressor's <b>Sidechain</b> menu picks any track as the trigger: when that track plays, everything else ducks (that track itself stays at full level). It needs audio worklets, so it works on the web page and not from a local file. The <b>Tape</b> view adds tape saturation (drive, head bump, high loss, mix). The <b>Lo-fi</b> view is an SP-404 style effect on the master: sample rate and bit depth reduction, warm drive, tone, vinyl dust and hiss, and tape wow and flutter (also worklet-based).</li>
+<li><b>Filter</b> toggles Filter 1 and Filter 2. <b>LFO</b> cycles LFO 1 and LFO 2. <b>Master Send FX</b> is its own page for the shared delay, reverb and chorus settings. On the <b>Master</b> page, the buttons on the display switch between <b>Meters</b>, a four-band <b>EQ</b> (drag the numbered dots, scroll over a dot to change its Q) and the <b>Comp</b>ressor (drag T for threshold and R for ratio). Each view has its own knobs below. The compressor's <b>Sidechain</b> menu picks any track as the trigger: when that track plays, everything else ducks (that track itself stays at full level). The <b>Tape</b> view adds tape saturation (drive, head bump, high loss, mix). The <b>Lo-fi</b> view is an SP-404 style effect on the master: sample rate and bit depth reduction, warm drive, tone, vinyl dust and hiss, and tape wow and flutter (also worklet-based).</li>
 <li>Delay, Reverb and Chorus are shared effects. Each track's send knobs decide how much goes to them.</li></ul></section>
 <section><h3>Mixer</h3><ul>
 <li><b>Double-tap a fader or pan</b> to reset it.</li>
@@ -350,7 +350,8 @@ function revBuf(sr){const ty=G.rtype|0,dm=Math.pow(.2,((+G.rdamp)-.5)*2),Ls=RVL(
  return b}
 function mkRev(){rev.buffer=revBuf(ctx.sampleRate)}
 function drvCurve(a){const n=1024,c=new Float32Array(n),k=1+a*a*5+a*1.5;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return c}
-function scEns(){if(!ctx||!ctx.wk||SCN||!MD||!master||!(G.csc>0&&G.cmp>0))return;try{if(!SCB||SCB.context!==ctx)SCB=ctx.createGain();SCN=new AudioWorkletNode(ctx,"scc",{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:"explicit"});SCN.port.onmessage=e=>{SCGR=e.data};try{master.disconnect(MD)}catch(_){}master.connect(SCN,0,0);SCN.connect(MD);SCB.connect(SCN,0,1);SCB.connect(MD)}catch(e){SCN=null}}
+function scEns(){if(!ctx||SCN||!MD||!master||!(G.csc>0&&G.cmp>0))return;try{if(!SCB||SCB.context!==ctx)SCB=ctx.createGain();SCN=ctx.createGain();try{master.disconnect(MD)}catch(_){}master.connect(SCN);SCN.connect(MD);SCB.connect(MD)}catch(e){SCN=null}}
+function scDuck(t,p){if(!SCN||!scOn())return;const pk=20*Math.log10(Math.max(.01,p.level||.8))-2,d=Math.min(36,Math.max(0,(pk-G.cth)*(1-1/Math.max(1,G.cratio)))),g=Math.pow(10,-d/20),a=Math.max(.001,G.catk/1000),r=Math.max(.03,G.crel/1000),q=SCN.gain;try{q.cancelScheduledValues(t);q.setTargetAtTime(g,t,a/3);q.setTargetAtTime(1,t+a*2+.005,r/3)}catch(_){}}
 const tpC=x=>(Math.tanh(1.5*Math.max(-1,Math.min(1,x))+.15)-Math.tanh(.15))/1.47;
 let TPCV=null;
 function mkTape(){const c=ctx,n={i:c.createGain(),dry:c.createGain(),pre:c.createGain(),ws:c.createWaveShaper(),post:c.createGain(),bump:c.createBiquadFilter(),lp:c.createBiquadFilter(),hp:c.createBiquadFilter(),wet:c.createGain(),s:c.createGain(),o:c.createGain()};
@@ -358,7 +359,7 @@ function mkTape(){const c=ctx,n={i:c.createGain(),dry:c.createGain(),pre:c.creat
  n.ws.curve=TPCV;n.ws.oversample="none";n.bump.type="lowshelf";n.bump.frequency.value=90;n.lp.type="lowpass";n.lp.Q.value=.707;n.hp.type="highpass";n.hp.frequency.value=8;n.hp.Q.value=.5;
  ME[3].connect(n.i);n.i.connect(n.dry);n.dry.connect(n.s);n.i.connect(n.pre);n.pre.connect(n.ws);n.ws.connect(n.hp);n.hp.connect(n.post);n.post.connect(n.wet);n.wet.connect(n.s);n.s.connect(n.bump);n.bump.connect(n.lp);n.lp.connect(n.o);n.o.connect(MCP);TP=n}
 function lfEns(){if(!ctx||!ctx.wk||LFN||!MCP||!MMK||!(G.lfon>0))return;try{LFN=new AudioWorkletNode(ctx,"lofi",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:"explicit"});try{MCP.disconnect(MMK)}catch(_){}MCP.connect(LFN);LFN.connect(MMK)}catch(e){LFN=null}}
-const scOn=()=>!!SCN&&G.csc>0&&G.cmp>0,grNow=()=>scOn()?-(SCGR||0):(MCP?Math.min(0,MCP.reduction):0);
+const scOn=()=>!!SCN&&G.csc>0&&G.cmp>0,grNow=()=>scOn()?20*Math.log10(Math.max(1e-4,SCN.gain.value)):(MCP?Math.min(0,MCP.reduction):0);
 function mfx(imm){if(!MVOL)return;const t=ctx.currentTime,f=G.mflt,ST=(p,v)=>imm?(p.value=v):p.setTargetAtTime(v,t,.02);ST(MVOL.gain,G.mvol);
  if(f<-.02){MF.type="lowpass";ST(MF.frequency,20000*Math.pow(.005,-f))}else if(f>.02){MF.type="highpass";ST(MF.frequency,20*Math.pow(300,f))}else{MF.type="lowpass";ST(MF.frequency,20000)}
  MF.Q.value=Math.abs(f)>.02?.707+G.mres*9:.707;
@@ -366,7 +367,7 @@ function mfx(imm){if(!MVOL)return;const t=ctx.currentTime,f=G.mflt,ST=(p,v)=>imm
  if(ME)ME.forEach((f,i)=>{const n=i+1,on=G.meqon>0;f.type=n===1?(G.me1t>0?"lowshelf":"peaking"):n===4?(G.me4t>0?"highshelf":"peaking"):"peaking";ST(f.frequency,20*Math.pow(1000,G["me"+n+"p"]));ST(f.gain,on?G["me"+n+"g"]:0);f.Q.value=G["me"+n+"q"]});
  if(TP){const on=G.tpon>0,mx=on?G.tpmix:0;ST(TP.dry.gain,1-mx);ST(TP.wet.gain,mx);ST(TP.pre.gain,Math.pow(10,G.tpdrv*18/20));ST(TP.post.gain,Math.pow(10,-G.tpdrv*9/20));ST(TP.bump.gain,on?G.tpbump*G.tpmix:0);ST(TP.lp.frequency,20000*Math.pow(.2,on?G.tphf*G.tpmix:0))}
  lfEns();if(LFN){const q=LFN.parameters;[["on",G.lfon],["mix",G.lfmix],["rate",G.lfrate],["bits",G.lfbit],["tone",G.lftone],["nz",G.lfnz],["wow",G.lfwow],["drv",G.lfdrv]].forEach(([k,v])=>{q.get(k).value=v})}
- {const co=G.cmp>0;scEns();const sc=scOn();MCP.threshold.value=co&&!sc?G.cth:0;MCP.ratio.value=co&&!sc?G.cratio:1;if(SCN){const q=SCN.parameters;[["th",G.cth],["ra",G.cratio],["at",G.catk/1000],["re",G.crel/1000],["on",sc?1:0]].forEach(([k,v])=>{q.get(k).value=v})}MCP.attack.value=G.catk/1000;MCP.release.value=G.crel/1000;MMK.gain.value=co?Math.pow(10,G.cmk/20):1}
+ {const co=G.cmp>0;scEns();const sc=scOn();MCP.threshold.value=co&&!sc?G.cth:0;MCP.ratio.value=co&&!sc?G.cratio:1;if(SCN&&!sc)try{SCN.gain.setTargetAtTime(1,ctx.currentTime,.01)}catch(_){}MCP.attack.value=G.catk/1000;MCP.release.value=G.crel/1000;MMK.gain.value=co?Math.pow(10,G.cmk/20):1}
  const a=(1+G.mwid)/2,b=(1-G.mwid)/2;MW.ll.gain.value=a;MW.rr.gain.value=a;MW.lr.gain.value=b;MW.rl.gain.value=b}
 const DFM=[1,2/3,1.5];
 function dlyT(sd){return Math.min(1.9,G.dsync>0?(+G.dms||250)/1000:G.dtime*(DFM[G.dfeel|0]||1)*sd)}
@@ -480,7 +481,7 @@ function trig0(ti,si,t,sd,ov){const tr=S.tracks[ti],p=LPF({...tr.p,...scMix(ti),
   hp.type="highpass";hp.frequency.value=90;g.gain.value=1+p.drive*p.drive*6+p.drive*1.5;w.curve=ampc(0);w.oversample="4x";tn.type="lowpass";tn.frequency.value=800*Math.pow(12,p.tone);md.type="peaking";md.frequency.value=1600;md.gain.value=4;md.Q.value=.8;o.gain.value=1/(1+p.drive*1.2);
   tl.connect(hp);hp.connect(g);g.connect(w);w.connect(tn);tn.connect(md);md.connect(o);tl=o}
  [1,2,3].forEach(n=>{const g=p["e"+n+"g"];if(p.eqon>0&&Math.abs(g)>.05){const f=ctx.createBiquadFilter();f.type=n!==2&&p["e"+n+"t"]>0?(n===1?"lowshelf":"highshelf"):"peaking";f.frequency.value=p["e"+n+"f"];f.gain.value=g;f.Q.value=p["e"+n+"q"];tl.connect(f);tl=f}});
- tl.connect(pan);pan.connect(lv);if(G.cmp>0&&(G.csc|0)===ti+1&&(scEns(),SCN&&SCB&&SCB.context===ctx))lv.connect(SCB);else lv.connect(master);
+ tl.connect(pan);pan.connect(lv);if(G.cmp>0&&(G.csc|0)===ti+1&&(scEns(),SCN&&SCB&&SCB.context===ctx)){lv.connect(SCB);scDuck(t,p)}else lv.connect(master);
  [[p.sd,dly],[p.sr,rev],[p.sc,cho]].forEach(([a,n])=>{if(a>0){const g=ctx.createGain();g.gain.value=a;(p.sfm>0?lv:pan).connect(g);g.connect(n)}});
  let bk=false,ts=0,rem=dur,cut=0;if(tr.buf||(tr.sb&&(p.dir>0||p.loop>0||p.start>0||(p.end!=null&&p.end<1)))){bk=!tr.buf;const s=ctx.createBufferSource(),R=regn(tr,p),rv=p.dir>0;s.buffer=rv?getRev(tr):sb(tr);s.playbackRate.value=k;s.connect(flt);V.d.push(s.detune);
   const lp=lpOn(R,p,rv);
