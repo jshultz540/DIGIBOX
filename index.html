@@ -281,15 +281,15 @@ const N=16,NAMES=["Kick","Snare","Clap","Hat","Open","Tom","Rim","Cow","Clave","
 const ORIG=[...NAMES];const ORC=["#ff7a59","#ffc857","#f2a1d2","#7fd1ff","#5fe0c0","#a58cff","#c5e86c","#ff6b8b","#ff9f43","#48dbfb","#feca57","#a29bfe","#1dd1a1","#fd79a8","#74b9ff","#badc58"];const COL=["#ff7a59","#ffc857","#f2a1d2","#7fd1ff","#5fe0c0","#a58cff","#c5e86c","#ff6b8b","#ff9f43","#48dbfb","#feca57","#a29bfe","#1dd1a1","#fd79a8","#74b9ff","#badc58"];
 const SWL=["Off","54%","58%","62%","66%","71%","75%"],SWR=[50,54,58,62,66,71,75],QG=[["1/4",4],["1/8",2],["1/16",1],["1/32",.5],["1/16T",2/3],["1/8T",4/3]];
 const DST=["Off","Pitch","Cutoff","Amp","Pan","Cutoff 2"],WAV=["Sine","Tri","Square","Saw"],SYN=["Free","4 bars","2 bars","1 bar","1/2","1/4","1/8","1/16","1/32","1/4T","1/8T","1/16T"],SYB=[0,16,8,4,2,1,.5,.25,.125,2/3,1/3,1/6],WT=["sine","triangle","square","sawtooth"];
-const lfo=n=>[["l"+n+"d","Target",0,5,1,0,DST],["l"+n+"w","Wave",0,3,1,0,WAV],["l"+n+"y","Sync",0,11,1,0,SYN],["l"+n+"s","Speed",0,1,.01,.3],["l"+n+"a","Depth",0,1,.01,0]];
+const lfo=n=>[["l"+n+"d","Target",0,5,1,0,DST],["l"+n+"w","Wave",0,3,1,0,WAV],["l"+n+"y","Sync",0,11,1,0,SYN],["l"+n+"s","Speed",0,1,.01,.3],["l"+n+"a","Depth",0,1,.01,0],["l"+n+"d2","Target 2",0,5,1,0,DST],["l"+n+"a2","Depth 2",0,1,.01,0],["l"+n+"d3","Target 3",0,5,1,0,DST],["l"+n+"a3","Depth 3",0,1,.01,0]];
 const PG={
- Source:[["tune","Tune",-24,24,1,0],["level","Level",0,1,.01,.8],["pan","Pan",-1,1,.01,0],["voice","Voices",0,1,1,1,["Poly","Mono"]],["tswg","Track swing",0,1,1,0,["Off","On"]],["tsa","Swing amount",50,75,1,58],["start","Start",0,1,.01,0],["end","End",0,1,.01,1],["lstart","Loop start",0,1,.01,0],["lend","Loop end",0,1,.01,1]],
+ Source:[["tune","Tune",-24,24,1,0],["level","Level",0,1,.01,.8],["pan","Pan",-1,1,.01,0],["voice","Voices",0,1,1,1,["Poly","Mono"]],["legato","Legato",0,1,1,0,["Off","On"]],["glide","Glide time ms",0,500,5,0],["tswg","Track swing",0,1,1,0,["Off","On"]],["tsa","Swing amount",50,75,1,58],["start","Start",0,1,.01,0],["end","End",0,1,.01,1],["lstart","Loop start",0,1,.01,0],["lend","Loop end",0,1,.01,1]],
  Amp:[["aa","Attack",0,1,.01,0],["ad","Decay",0,1,.01,.35],["asus","Sustain",0,1,.01,.5],["ahold","Hold sustain",0,1,1,0,["Off","On"]],["ar","Release",0,1,.01,.15]],
  Filter:[["ftype","Type",0,2,1,0,["LP","HP","BP"]],["fslope","Slope",0,1,1,0,["12 dB","24 dB"]],["cut","Cutoff",0,1,.01,1],["res","Resonance",0,1,.01,0],["famt","Env amount",-1,1,.01,0],["fa","Attack",0,1,.01,0],["fd","Decay",0,1,.01,.3],["fr","Release",0,1,.01,.2]],
  "Filter 2":[["ftype2","Type",0,3,1,0,["Off","LP","HP","BP"]],["cut2","Cutoff",0,1,.01,1],["res2","Resonance",0,1,.01,0],["famt2","Env amount",-1,1,.01,0],["fa2","Attack",0,1,.01,0],["fd2","Decay",0,1,.01,.3],["fr2","Release",0,1,.01,.2]],
  Machine:[["mach","Machine",0,3,1,0,["One shot","Chromatic","Warp","Chop"]],["tstart","Trim start",0,1,.001,0],["tend","Trim end",0,1,.001,1],["wbars","Length",0,6,1,2,["1/4 bar","1/2 bar","1 bar","2 bars","4 bars","8 bars","16 bars"]],["wgr","Grain",0,1,.01,.4],["cmode","Chop by",0,2,1,0,["Beats","Threshold","Manual"]],["cn","Slices",2,32,1,8],["cthr","Threshold",0,1,.01,.5],["cgap","Min gap ms",10,500,5,80],["slice","Slice",0,32,1,0],["nv","Voices",0,7,1,0,["1","2","3","4","5","6","7","8"]],["cchrom","Chromatic",0,1,1,0,["Off","On"]]],
  "LFO 1":lfo(1),"LFO 2":lfo(2),
- FX:[["sd","Delay send",0,1,.01,0],["sr","Reverb send",0,1,.01,0],["sc","Chorus send",0,1,.01,0],["bits","Bits",1,16,1,16],["rate","Sample rate",0,1,.01,1],["drive","Overdrive",0,1,.01,0],["tone","OD tone",0,1,.01,.6]],
+ FX:[["sd","Delay send",0,1,.01,0],["sr","Reverb send",0,1,.01,0],["sc","Chorus send",0,1,.01,0],["sfm","Send position",0,1,1,0,["Pre-fader","Post-fader"]],["bits","Bits",1,16,1,16],["rate","Sample rate",0,1,.01,1],["drive","Overdrive",0,1,.01,0],["tone","OD tone",0,1,.01,.6]],
  "Master FX":[["dsync","Delay mode",0,1,1,0,["Tempo sync","Free (ms)"],1],["dtime","Delay time",1,12,1,3,null,1],["dfeel","Delay feel",0,2,1,0,["Straight","Triplet","Dotted"],1],["dms","Delay time (ms)",10,1000,1,250,null,1],["dfb","Feedback",0,.95,.01,.35,null,1],["dtone","Delay tone",0,1,.01,.6,null,1],["rtype","Reverb type",0,4,1,1,["Room","Hall","Plate","Spring","Cathedral"],1],["rsz","Reverb size",0,1,.01,.4,null,1],["rdamp","Reverb damping",0,1,.01,.5,null,1],["rpre","Reverb pre-delay ms",0,250,1,0,null,1],["crate","Chorus rate",0,1,.01,.3,null,1],["cdep","Chorus depth",0,1,.01,.5,null,1]],
  Master:[["mvol","Volume",0,1,0.01,1,null,1],["mflt","DJ filter",-1,1,0.01,0,null,1],["mres","Filter res",0,1,0.01,0,null,1],["mdrv","Drive",0,1,0.01,0,null,1],["cth","Comp thresh dB",-60,0,1,-24,null,1],["cratio","Comp ratio",1,20,0.5,12,null,1],["catk","Comp attack ms",1,100,1,3,null,1],["crel","Comp release ms",20,1000,10,250,null,1],["cmk","Makeup dB",0,24,0.5,0,null,1],["mwid","Width",0,2,0.01,1,null,1]]};
 const DEF={},G={};Object.values(PG).flat().forEach(a=>{a[7]?G[a[0]]=a[5]:DEF[a[0]]=a[5]});G.qon=1;G.qg=2;G.tind=0;G.swing=0;DEF.dir=0;DEF.sdir=0;DEF.loop=0;DEF.gate=.5;DEF.mcut=[];DEF.ss={};Object.assign(DEF,{eqon:1,e1f:100,e1g:0,e1q:1,e2f:1000,e2g:0,e2q:1,e3f:6000,e3g:0,e3q:1,e1t:0,e3t:0});
@@ -419,6 +419,7 @@ function trig(ti,si,t,sd,ov){const tr0=S.tracks[ti],lk0=(tr0.steps[si]||{}).lk||
  if(base){const pe={...tr0.p,...scMix(ti),...lk0,...(ov||{})};if((pe.mach|0)===2){try{nb=warpGet(base,pe)}catch(_){}}}
  if(!nb||nb===tr0.buf)return trig0(ti,si,t,sd,ov);const ob=tr0.buf;tr0.buf=nb;try{const r=trig0(ti,si,t,sd,ov);if(sxs&&!(ctx instanceof OfflineAudioContext)&&PH.length){const e=PH[PH.length-1];if(e&&e.ti===ti)e.p={...e.p,mach:3,slice:sxs.sl,tune:-12*Math.log2(sxs.st)}}return r}finally{tr0.buf=ob}}
 function trig0(ti,si,t,sd,ov){const tr=S.tracks[ti],p=LPF({...tr.p,...scMix(ti),...(tr.steps[si]||{}).lk,...ov}),k=Math.pow(2,p.tune/12);if(!(ctx instanceof OfflineAudioContext)){PH.push({ti,t,p});flashTr(ti,t)}
+ if(p.legato>0&&vmax(p)===1){const o=tr[ctx instanceof OfflineAudioContext?"lastVo":"lastV"];if(o&&o.V&&o.V.d0&&o.t0<t&&o.end>t+.01){o.V.d.forEach((x,i)=>{try{const v=o.V.d0[i]+(p.tune-o.tune)*100;if(p.glide>0)x.setTargetAtTime(v,t,p.glide/3000);else x.setValueAtTime(v,t)}catch(e){}});return}}
  const aa=tm(p.aa),ad=tm(p.ad),ar=tm(p.ar),gate=aa+ad,dur=voiceDur(tr,p),V={d:[]};
  const flt=ctx.createBiquadFilter(),vca=ctx.createGain(),trem=ctx.createGain(),pan=ctx.createStereoPanner(),lv=ctx.createGain();
  flt.type=["lowpass","highpass","bandpass"][p.ftype|0];flt.frequency.value=20*Math.pow(1000,p.cut);flt.Q.value=.5+p.res*14;const f24=p.fslope>0,f2=f24?ctx.createBiquadFilter():null;if(f24){f2.type=flt.type;f2.frequency.value=flt.frequency.value;flt.Q.value=f2.Q.value=Math.sqrt(.5+p.res*14)}const FD=f24?[flt.detune,f2.detune]:[flt.detune],f2on=(p.ftype2|0)>0,g2=f2on?ctx.createBiquadFilter():null;if(f2on){g2.type=["lowpass","highpass","bandpass"][(p.ftype2|0)-1];g2.frequency.value=20*Math.pow(1000,p.cut2);g2.Q.value=.5+p.res2*14}const FD2=f2on?[g2.detune]:[];pan.pan.value=p.pan;lv.gain.value=p.level*(ctx instanceof OfflineAudioContext?1:scG(ti));monoCut(tr,lv,t,dur,p);
@@ -430,7 +431,7 @@ function trig0(ti,si,t,sd,ov){const tr=S.tracks[ti],p=LPF({...tr.p,...scMix(ti),
   tl.connect(hp);hp.connect(g);g.connect(w);w.connect(tn);tn.connect(md);md.connect(o);tl=o}
  [1,2,3].forEach(n=>{const g=p["e"+n+"g"];if(p.eqon>0&&Math.abs(g)>.05){const f=ctx.createBiquadFilter();f.type=n!==2&&p["e"+n+"t"]>0?(n===1?"lowshelf":"highshelf"):"peaking";f.frequency.value=p["e"+n+"f"];f.gain.value=g;f.Q.value=p["e"+n+"q"];tl.connect(f);tl=f}});
  tl.connect(pan);pan.connect(lv);lv.connect(master);
- [[p.sd,dly],[p.sr,rev],[p.sc,cho]].forEach(([a,n])=>{if(a>0){const g=ctx.createGain();g.gain.value=a;pan.connect(g);g.connect(n)}});
+ [[p.sd,dly],[p.sr,rev],[p.sc,cho]].forEach(([a,n])=>{if(a>0){const g=ctx.createGain();g.gain.value=a;(p.sfm>0?lv:pan).connect(g);g.connect(n)}});
  let bk=false,ts=0,rem=dur,cut=0;if(tr.buf||(tr.sb&&(p.dir>0||p.loop>0||p.start>0||(p.end!=null&&p.end<1)))){bk=!tr.buf;const s=ctx.createBufferSource(),R=regn(tr,p),rv=p.dir>0;s.buffer=rv?getRev(tr):sb(tr);s.playbackRate.value=k;s.connect(flt);V.d.push(s.detune);
   const lp=lpOn(R,p,rv);
   ts=bk?R.st*R.Le/k:0;rem=Math.max(.01,dur-ts);
@@ -441,13 +442,15 @@ function trig0(ti,si,t,sd,ov){const tr=S.tracks[ti],p=LPF({...tr.p,...scMix(ti),
  if(bk&&(p.dir>0||ts>0)){const rv2=p.dir>0;envc(vca.gain,t,dur,ts,rv2,aa,ad,p.asus??.5,ar,gate,0,1,holdT(tr,p));FD.forEach(x=>envc(x,t,dur,ts,rv2,tm(p.fa),tm(p.fd),.5,tm(p.fr),gate,0,p.famt*9600));FD2.forEach(x=>envc(x,t,dur,ts,rv2,tm(p.fa2),tm(p.fd2),.5,tm(p.fr2),gate,0,p.famt2*9600))}
  else{adsr(vca.gain,t,aa,ad,p.asus??.5,ar,gate,0,1,holdT(tr,p));
  FD.forEach(x=>adsr(x,t,tm(p.fa),tm(p.fd),.5,tm(p.fr),gate,0,p.famt*9600));FD2.forEach(x=>adsr(x,t,tm(p.fa2),tm(p.fd2),.5,tm(p.fr2),gate,0,p.famt2*9600))}
- [1,2].forEach(n=>{const d=p["l"+n+"d"]|0,a=p["l"+n+"a"];if(!d||!a)return;
-  const l=ctx.createOscillator(),g=ctx.createGain();l.type=WT[p["l"+n+"w"]|0];{const sy=p["l"+n+"y"]|0;l.frequency.value=sy>0?(+$("bpm").value||112)/60/SYB[sy]:.1+p["l"+n+"s"]*p["l"+n+"s"]*30}l.connect(g);
-  if(d===1){g.gain.value=a*1200;V.d.forEach(x=>g.connect(x))}
-  else if(d===2){g.gain.value=a*9600;FD.forEach(x=>g.connect(x))}else if(d===5){g.gain.value=a*9600;FD2.forEach(x=>g.connect(x))}
-  else if(d===3){trem.gain.value=1-a/2;g.gain.value=a/2;g.connect(trem.gain)}
-  else{g.gain.value=a;g.connect(pan.pan)}
-  l.start(t);l.stop(t+dur)})}
+ [1,2].forEach(n=>{const sl=["","2","3"].map(x=>[p["l"+n+"d"+x]|0,+p["l"+n+"a"+x]||0]).filter(s=>s[0]&&s[1]);if(!sl.length)return;
+  const l=ctx.createOscillator();l.type=WT[p["l"+n+"w"]|0];{const sy=p["l"+n+"y"]|0;l.frequency.value=sy>0?(+$("bpm").value||112)/60/SYB[sy]:.1+p["l"+n+"s"]*p["l"+n+"s"]*30}
+  sl.forEach(([d,a])=>{const g=ctx.createGain();l.connect(g);
+   if(d===1){g.gain.value=a*1200;V.d.forEach(x=>g.connect(x))}
+   else if(d===2){g.gain.value=a*9600;FD.forEach(x=>g.connect(x))}else if(d===5){g.gain.value=a*9600;FD2.forEach(x=>g.connect(x))}
+   else if(d===3){trem.gain.value=1-a/2;g.gain.value=a/2;g.connect(trem.gain)}
+   else{g.gain.value=a;g.connect(pan.pan)}});
+  l.start(t);l.stop(t+dur)});
+ {const r=tr[ctx instanceof OfflineAudioContext?"lastVo":"lastV"];if(r&&r.lv===lv){r.V=V;r.tune=p.tune;V.d0=V.d.map(x=>x.value)}}}
 function ok(c,l){if(c==="always")return true;if(c==="50")return Math.random()<.5;if(c==="75")return Math.random()<.75;const[a,b]=c.split(":").map(Number);return l%b===a-1}
 let next=0,q=[],timer;const SG={i:0,n:0,start:false,key:""};
 function songStep(){const sg=S.song;if(!S.gon||!sg||!sg.length)return false;if(SG.start){SG.start=false;SG.i=0;SG.n=0}else{SG.n++;if(SG.n>=sg[SG.i].loops){SG.n=0;SG.i++;if(SG.i>=sg.length){if(S.grep)SG.i=0;else return true}}}
@@ -529,7 +532,7 @@ function fxDraw(w,h,d){const tr=S.tracks[S.sel],p={...tr.p,...elk(tr)},col=COL[S
  sx.restore()}
 function fxTick(){if(S.mix||S.sv||S.gv||!SC.width)return;fxDraw(SC.width,SC.height,devicePixelRatio||1)}
 function lfoVal(w,ph){ph-=Math.floor(ph);return w===0?Math.sin(2*Math.PI*ph):w===1?2/Math.PI*Math.asin(Math.sin(2*Math.PI*ph)):w===2?(ph<.5?1:-1):2*(ph-Math.floor(ph+.5))}
-function lfoDraw(w,h,d){const tr=S.tracks[S.sel],p={...tr.p,...elk(tr)},n=PAGE==="LFO 2"?2:1,tg=p["l"+n+"d"]|0,wv=p["l"+n+"w"]|0,sy=p["l"+n+"y"]|0,sp=+p["l"+n+"s"]||0,dp=+p["l"+n+"a"]||0,bpm=+$("bpm").value||112,f=sy>0?bpm/60/SYB[sy]:.1+sp*sp*30,per=1/f,W=per<=1?2:Math.min(per*2,14),col=COL[S.sel],act=tg>0&&dp>0;
+function lfoDraw(w,h,d){const tr=S.tracks[S.sel],p={...tr.p,...elk(tr)},n=PAGE==="LFO 2"?2:1,SL=["","2","3"].map(x=>[p["l"+n+"d"+x]|0,+p["l"+n+"a"+x]||0]),tg=SL[0][0],wv=p["l"+n+"w"]|0,sy=p["l"+n+"y"]|0,sp=+p["l"+n+"s"]||0,dp=Math.max(...SL.filter(s=>s[0]>0).map(s=>s[1]),SL[0][1]),bpm=+$("bpm").value||112,f=sy>0?bpm/60/SYB[sy]:.1+sp*sp*30,per=1/f,W=per<=1?2:Math.min(per*2,14),col=COL[S.sel],act=SL.some(s=>s[0]>0&&s[1]>0);
  sx.clearRect(0,0,w,h);const now=ctx?ctx.currentTime:performance.now()/1000;
  if(ctx)while(PH.length&&PH[0].t<now-14)PH.shift();
  let lt=-1;if(ctx)for(const e of PH)if(e.ti===S.sel&&e.t<=now&&e.t>lt)lt=e.t;
@@ -553,7 +556,7 @@ function lfoDraw(w,h,d){const tr=S.tracks[S.sel],p={...tr.p,...elk(tr)},n=PAGE==
  // retrigger flash
  if(fl){const a=1-el/.35;sx.fillStyle="rgba(255,209,102,"+(.25*a)+")";sx.fillRect(0,0,w,h);sx.strokeStyle="rgba(255,209,102,"+a+")";sx.lineWidth=4*d;sx.beginPath();sx.moveTo(1.5*d,0);sx.lineTo(1.5*d,h);sx.stroke()}
  sx.font="bold "+12*d+"px sans-serif";sx.textAlign="left";sx.fillStyle="#fff";sx.fillText(["Sine","Triangle","Square","Saw"][wv]+" · "+(f>=10?f.toFixed(0):f.toFixed(2))+" Hz"+(sy>0?" · "+SYN[sy]:" · free"),8*d,16*d);
- sx.textAlign="right";sx.fillStyle="#ffd166";sx.fillText(tg?"→ "+DST[tg]+(dp>0?"":" (depth 0)"):"Target is Off",w-22*d,16*d);
+ sx.textAlign="right";sx.fillStyle="#ffd166";sx.fillText(SL.some(s=>s[0]>0)?"→ "+SL.filter(s=>s[0]>0).map(s=>DST[s[0]]).join(", ")+(act?"":" (depth 0)"):"Target is Off",w-22*d,16*d);
  sx.font=11*d+"px sans-serif";sx.textAlign="left";sx.fillStyle=live?"#ffd166":"rgba(255,255,255,.55)";sx.fillText(live?"Restarts at the start of every note ("+(el<.35?"retrigger!":"now "+el.toFixed(1)+" s in")+")":"Preview. The LFO restarts at the start of every note.",8*d,h-8*d);
  sx.restore()}
 function lfoTick(){if(S.mix||S.sv||S.gv||!SC.width)return;lfoDraw(SC.width,SC.height,devicePixelRatio||1)}
@@ -845,16 +848,17 @@ function rvPaint(){eqPaint();const tr=S.tracks[S.sel],st=S.ed!==null?tr.steps[S.
  [[RV,"dir"],[LP,"loop"]].forEach(([el,k])=>{const on=g(k)>0;el.classList.toggle("on",on);el.setAttribute("aria-pressed",on?"true":"false")})}
 function vwPaint(){rvPaint();$("wvs").style.display=PAGE==="Source"?"":"none";$("wvf").style.display=PAGE==="Filter"||PAGE==="Filter 2"?"":"none";$("wva").style.display=PAGE==="Amp"?"":"none";$("wvq").style.display=FXP()?"":"none";["eqon","eqb"].forEach(i=>$(i).style.display=PAGE==="Master FX"?"none":"");$("eqb").classList.toggle("on",!!S.eq);if(!S.eq)$("eqs").style.display="none";[["fxd","delay"],["fxr","rev"],["fxc","cho"]].forEach(([i,k])=>{$(i).classList.toggle("on",S.fxv===k&&!S.eq);$(i).setAttribute("aria-pressed",S.fxv===k&&!S.eq?"true":"false")});$("eqb").setAttribute("aria-pressed",S.eq?"true":"false");$("ave").classList.toggle("on",!!S.av);$("ave").setAttribute("aria-pressed",S.av?"true":"false");[["fvf","f"],["fve","e"]].forEach(([i,k])=>{$(i).classList.toggle("on",!!S.fv[k]);$(i).setAttribute("aria-pressed",S.fv[k]?"true":"false")});VW.hidden=true;$("orb").classList.toggle("on",S.view==="sample");$("orb").setAttribute("aria-pressed",S.view==="sample"?"true":"false");VW.textContent=S.view==="sample"?"Show whole sound":"Original"}
 const MV={tstart:[2,3],tend:[2,3],wbars:[2],wgr:[2],cmode:[3],cn:[3],cthr:[3],cgap:[3],slice:[3],nv:[3],cchrom:[3]};
+const lfoVis=k=>{const m=/^l([12])([da])([23])$/.exec(k);if(!m)return true;const tr=S.tracks[S.sel],p={...tr.p,...elk(tr)},dd=x=>(p["l"+m[1]+"d"+x]|0)>0;return m[3]==="2"?(m[2]==="d"?dd(""):dd("2")):(m[2]==="d"?dd("2"):dd("3"))};
 const sfxVis=k=>G.dsync>0?(k!=="dtime"&&k!=="dfeel"):k!=="dms";
 function machVis(k,tr){if(!(k in MV))return true;if(!MV[k].includes(tr.p.mach|0))return false;if(k==="cn")return !(tr.p.cmode>0);if(k==="cthr"||k==="cgap")return tr.p.cmode===1;return true}
 const machSig=tr=>PAGE==="Machine"?S.sel+":"+(tr.p.mach|0)+":"+(tr.p.cmode|0):"";
 TB.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.pg==="Machine")machHit()});
 function dblReset(el,get){let lt=0;el.addEventListener("pointerup",()=>{const n=performance.now();if(n-lt<350){lt=0;const v=get();if(v===undefined||typeof v!=="number")return;el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}))}else lt=n})}
 function buildK(){K.innerHTML="";K.dataset.m=machSig(S.tracks[S.sel]);[...TB.children].forEach(b=>{if(b.dataset.pg==="LFO 1"){b.textContent=isLfo(PAGE)?PAGE:"LFO";b.classList.toggle("on",isLfo(PAGE))}else if(b.dataset.pg==="Filter"){b.textContent=PAGE==="Filter 2"?"Filter 2":"Filter";b.classList.toggle("on",PAGE==="Filter"||PAGE==="Filter 2")}else if(b.dataset.pg==="Master"){b.textContent=PAGE==="Master FX"?"Master FX":"Master";b.classList.toggle("on",PAGE==="Master"||PAGE==="Master FX")}else b.classList.toggle("on",b.dataset.pg===PAGE)});
- PG[PAGE].filter(a=>(PAGE!=="Machine"||machVis(a[0],S.tracks[S.sel]))&&(PAGE!=="Master FX"||sfxVis(a[0]))).forEach(([k,l,mn,mx,sp,df,op,g])=>{const d=document.createElement("div");d.className="kn";d.id="k_"+k;
+ PG[PAGE].filter(a=>(PAGE!=="Machine"||machVis(a[0],S.tracks[S.sel]))&&(PAGE!=="Master FX"||sfxVis(a[0]))&&(a[0]!=="legato"&&a[0]!=="glide"||vmax(S.tracks[S.sel].p)===1)&&(a[0]!=="glide"||S.tracks[S.sel].p.legato>0)&&lfoVis(a[0])).forEach(([k,l,mn,mx,sp,df,op,g])=>{const d=document.createElement("div");d.className="kn";d.id="k_"+k;
   d.innerHTML=`<label for="i_${k}">${l} <output id="o_${k}"></output></label>`+(op?`<select id="i_${k}">${op.map((x,i)=>`<option value="${i}">${x}</option>`).join("")}</select>`:`<input id="i_${k}" type="range" min="${mn}" max="${mx}" step="${sp}">`);
   d.querySelector("input,select").oninput=e=>{const v=+e.target.value,oldv=kget(S.tracks[S.sel],k,"k"),relOK=allOn()&&!g&&!op&&k!=="mach";if(FXP())fxAuto(k);if(k==="cmode"&&v===2&&!S.lock&&!S.sc){const tr=S.tracks[S.sel];if(!(tr.p.mcut&&tr.p.mcut.length)){const C=tr.buf?cutsOf(tr,tr.p):null;tr.p.mcut=C?C.slice(1,-1):[]}}
-  if(k==="mach"){S.tracks[S.sel].p.mach=v;buildK();S.msg=["One shot plays the sample once from start to end.","Chromatic: the keys play the sample at different pitches.","Warp stretches the sample to the chosen length at the project tempo.","Chop slices the sample. Tap a pad to play a slice."][v];queueSave()}else if(g){G[k]=v;fx();if(k==="dsync")buildK();if((k==="rsz"||k==="rtype"||k==="rdamp"||k==="rpre")&&ctx)mkRev()}else{const tr=S.tracks[S.sel];if(S.lock&&S.ed!==null)tr.steps[S.ed].lk[k]=v;else if(S.sc)tr["sc"+S.sc][k]=v;else{tr.p[k]=v;recW(k,v)}if(relOK)relApply(S.sel,k,oldv,v,+mn,+mx,+sp,"k");else msApply(k,v);S.lastK=k}paint()};
+  if(k==="mach"){S.tracks[S.sel].p.mach=v;buildK();S.msg=["One shot plays the sample once from start to end.","Chromatic: the keys play the sample at different pitches.","Warp stretches the sample to the chosen length at the project tempo.","Chop slices the sample. Tap a pad to play a slice."][v];queueSave()}else if(g){G[k]=v;fx();if(k==="dsync")buildK();if((k==="rsz"||k==="rtype"||k==="rdamp"||k==="rpre")&&ctx)mkRev()}else{const tr=S.tracks[S.sel];if(S.lock&&S.ed!==null)tr.steps[S.ed].lk[k]=v;else if(S.sc)tr["sc"+S.sc][k]=v;else{tr.p[k]=v;recW(k,v)}if(relOK)relApply(S.sel,k,oldv,v,+mn,+mx,+sp,"k");else msApply(k,v);S.lastK=k}if(k==="voice"||k==="legato"||/^l[12]d[23]?$/.test(k))buildK();paint()};
   const rg=d.querySelector('input[type=range]');if(rg)dblReset(rg,()=>g?df:({...DEF,...PRE[S.sel]})[k]);K.appendChild(d)})}
 function recW(k,v){if(!(S.rec&&S.playing))return;const tr=S.tracks[S.sel],i=curIdx(tr);if(i===null)return;tr.steps[i].lk[k]=v;S.recK={k,v}}
 function recFill(){if(!(S.rec&&S.playing&&S.recK))return;const tr=S.tracks[S.sel],i=curIdx(tr);if(i===null)return;tr.steps[i].lk[S.recK.k]=S.recK.v;S.dirty=1}
