@@ -107,6 +107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #sqgrid .sc{height:24px;padding:0;border:0;border-radius:3px;background:#27323a;position:relative}#sqgrid .sc.g{background:#313f48}
 #sqgrid .sc.on{background:var(--c)}#sqgrid .sc.off{opacity:.18;pointer-events:none}#sqgrid .sc.cur{outline:1px solid #fff;outline-offset:-1px}
 #sqgrid .sc.lk::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000a}
+#tmenu{position:absolute;z-index:20;top:100%;left:0;margin-top:-6px;display:flex;flex-direction:column;gap:8px;padding:10px;min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}#tmenu[hidden]{display:none}#tmenu .tmr{display:flex;align-items:center;justify-content:space-between;gap:10px}#tmenu label{position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;font-size:14px}#tmenu .tq{gap:10px!important}#tmenu .tq .btn{padding:8px 12px!important;font-size:14px!important}#tmenu .tq select{width:auto!important;padding:8px!important;font-size:14px!important}#tmenu input{width:70px!important;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center;color:inherit;font:inherit}#tmenu .tq{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -115,10 +116,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <h1 id="logo">DIGIBOX</h1>
   <canvas id="robot" width="12" height="14" role="img" aria-label="Dancing robot"></canvas>
   <button class="btn" id="menubtn" aria-haspopup="true" aria-expanded="false" aria-label="Project menu" title="Project menu">⋯</button>
-  <div class="bpm"><label for="bpm">Tempo</label><input id="bpm" title="Tempo (BPM)" type="number" min="40" max="240" value="112"><label for="swing" id="swl">Swing</label><select id="swing" title="Swing: delays every second 16th note" aria-label="Swing"></select></div>
-  <button class="btn" id="metro" aria-pressed="false" aria-label="Metronome" title="Metronome: click on every beat while playing">♩</button>
-  <span class="brk"></span>
-  <span class="tq" style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><button class="btn" id="qon" aria-pressed="true" title="Snap recorded chromatic notes to a grid. Off keeps your exact timing.">Quantize</button><select id="qg" aria-label="Quantize grid" title="Quantize grid"></select></span>
+  <button class="btn" id="tmbtn" aria-haspopup="true" aria-expanded="false" title="Tempo, swing, metronome and quantize"><span id="tml">♩ 112</span></button>
+  <div id="tmenu" hidden>
+   <div class="tmr"><label for="bpm">Tempo</label><input id="bpm" title="Tempo (BPM)" type="number" min="40" max="240" value="112"></div>
+   <div class="tmr"><label for="swing" id="swl">Swing</label><select id="swing" title="Swing: delays every second 16th note" aria-label="Swing"></select></div>
+   <div class="tmr"><label for="metro">Metronome</label><button class="btn" id="metro" aria-pressed="false" aria-label="Metronome" title="Metronome: click on every beat while playing">Click</button></div>
+   <div class="tmr tq"><span style="display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><button class="btn" id="qon" aria-pressed="true" title="Snap recorded chromatic notes to a grid. Off keeps your exact timing.">Quantize</button><select id="qg" aria-label="Quantize grid" title="Quantize grid"></select></span></div>
+  </div>
   <button class="btn" style="margin-left:auto" id="smpbtn" title="Record audio into Digibox from a mic, line in or a browser tab">Sample</button>
   <button class="btn" id="songbtn" title="Song mode: chain patterns">Song</button>
   <button class="btn" id="seqbtn" title="Step sequencer view of all tracks">Seq</button>
@@ -1047,6 +1051,10 @@ function paint(){if(!S.playing||S.ed!==null)S.wst=null;if(typeof poolPaint==="fu
  $("cond").value=st?st.cond:"always";$("cond").disabled=!st;$("clearlk").disabled=!st;
  if(PAGE==="Machine"&&K.dataset.m!==machSig(tr))buildK();knobPaint();
  $("hint").textContent=S.msg||(S.sl&&!S.so&&!S.mm?"Select is on. Tapping a track selects it without playing it. Turn Sel off to hear tracks when you tap them.":S.so?"Track solo is on. Tap a track to solo or unsolo it. Soloed tracks play alone.":S.mm?(S.sc?"Scene "+S.sc+" mute is on. Tap a track to mute or unmute it in scene "+S.sc+". The fader fades between the scenes.":"Track mute is on. Tap a track to mute or unmute it."):(PAGE==="Master")?"Drag the yellow threshold line on the meter up or down to set the compressor threshold.":(PAGE==="FX"&&S.eq)?"EQ: drag a dot to set its frequency and gain. Scroll the wheel or pinch with two fingers to change its width (Q).":S.lock?(st?"Editing step "+(S.ed+1)+". Knobs now change this step only. Dots mark steps with locks or conditions.":"Parameter lock is on. Tap a step to edit it."):NAMES[S.sel]+(tr.buf?" (your sample)":"")+". Drop an audio file on the waveform to load it. Scroll or pinch to zoom, and on the Source tab, drag the green play start and orange play end markers, or press Original to see the raw sample.");vwPaint();scope();patPaint();if(S.mix)mixPaint();queueSave()}
+{const M=$("tmenu"),B=$("tmbtn"),shut=()=>{M.hidden=true;B.setAttribute("aria-expanded","false")},lab=()=>{$("tml").textContent="♩ "+($("bpm").value||"")};
+ B.onclick=e=>{e.stopPropagation();$("menu").hidden=true;$("menubtn").setAttribute("aria-expanded","false");M.hidden=!M.hidden;B.setAttribute("aria-expanded",M.hidden?"false":"true")};
+ M.addEventListener("click",e=>e.stopPropagation());addEventListener("click",shut);addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
+ $("menubtn").addEventListener("click",shut);$("bpm").addEventListener("input",lab);$("bpm").addEventListener("change",lab);setInterval(lab,700)}
 {const M=$("menu"),B=$("menubtn"),shut=()=>{M.hidden=true;B.setAttribute("aria-expanded","false")};
  B.onclick=e=>{e.stopPropagation();M.hidden=!M.hidden;B.setAttribute("aria-expanded",M.hidden?"false":"true")};
  M.addEventListener("click",e=>e.stopPropagation());addEventListener("click",shut);addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
