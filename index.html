@@ -206,6 +206,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section><h3>Samples</h3><ul>
 <li><b>Sample</b> records from a mic, line in or a browser tab. Drop audio files onto a track, or drag from the Sample pool onto a track.</li>
 <li>The ⋯ menu saves the project (samples included) and opens saved projects.</li></ul></section>
+<section><h3>Safari, iPad and Chrome</h3><ul>
+<li><b>Works everywhere:</b> the sequencer, sounds, kits, patterns, mixer, effects, song mode, saving and opening projects, exporting audio, recording from the mic, and recording Digibox’s own output.</li>
+<li><b>MIDI controllers and MIDI learn</b> need Web MIDI, which Safari does not have. On an iPad every browser, Chrome included, uses Safari’s engine, so there is no MIDI in Digibox there. Use Chrome, Edge or Opera on a computer or Android.</li>
+<li><b>Tab audio</b> (sampling the sound of another browser tab) is Chrome or Edge on a computer only. It is hidden on iPad and iPhone. Sample from the mic or “Digibox output” instead.</li>
+<li><b>Mic recording</b> works in Safari, but the browser asks first, and it is usually blocked inside a preview frame (such as the claude.ai artifact preview). Open Digibox on its own page, such as the GitHub Pages link, and allow the microphone there.</li>
+<li><b>No mouse or keyboard on iPad:</b> press and hold replaces right-click (track, step, Sel, crossfader and pattern-length menus). For Shift-click use <b>Sel</b>, then right-click or hold it and turn on Multi-select tracks. The <b>All</b> button replaces holding Alt. Space, Shift+Space, Z and X work with a connected keyboard.</li>
+<li><b>No sound?</b> The first tap starts the audio, so tap Play once. On iPhone and iPad also check the volume, and that the silent switch or Control Center mute is off.</li>
+<li><b>Chrome, Edge or Opera on a computer</b> is the most complete: MIDI, MIDI learn and tab audio all work. Safari on a computer has no MIDI and no tab audio.</li></ul></section>
 </div></div></div>
 <div id="midibar" role="status" hidden><b>MIDI learn</b><span id="midit">Click a control, then move a knob or press a key on your controller.</span><label>Knob type <select id="midirel" aria-label="Knob type"><option value="0">Absolute knob or fader</option><option value="1">Relative encoder</option></select></label><button class="btn" id="midiclr" title="Remove every MIDI mapping">Clear all</button><button class="btn" id="midid">Done</button></div>
 <div id="xfmenu" role="dialog" aria-label="Crossfader options" hidden><div class="tmh">Crossfader</div><button class="btn" id="xfcl" title="Remove scene A and scene B from this track">Clear this track</button><button class="btn" id="xfca" title="Remove scene A and scene B from every track and put the fader back on A">Clear all tracks</button><button class="btn" id="xfd">Done</button></div>
