@@ -253,6 +253,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="row">
   <button class="btn" id="load">Load sample on this track</button>
   <button class="btn" id="poolbtn" aria-pressed="false" title="Keep a pool of samples, audition them, and assign one to any track">Sample pool</button><span class="kv"><label for="psel">Pool</label><select id="psel" aria-label="Pick a sample from the pool for this track"></select></span>
+  <span class="kv"><label for="kitsel">Kit</label><select id="kitsel" aria-label="Load a kit: replaces the samples on all tracks, keeps parameters and steps"></select></span><button class="btn" id="kitsave" title="Save the samples on all 16 tracks as a kit">Save kit</button><input id="kitnm" hidden maxlength="24" placeholder="Kit name, Enter to save" aria-label="Kit name" style="width:150px"><button class="btn" id="kitdel" title="Delete the selected user kit" disabled>Delete kit</button><button class="btn" id="kitundo" hidden title="Put the previous samples back">Undo kit</button>
   <button class="btn" id="reset" title="Set this track's sound parameters back to their defaults. Steps and locks stay (Clear track removes those). Right-click or tap and hold the track for a full reset.">Reset track</button>
   <button class="btn" id="chrom">Chromatic keys</button>
     <input type="file" id="file" hidden>
@@ -889,6 +890,52 @@ $("clrtrk").onclick=()=>{S.tracks[S.sel].steps.forEach(s=>{s.on=false;s.cond="al
 $("reset").onclick=()=>{const i=S.sel,t=S.tracks[i];t.p={...DEF,...PRE[i]};t.scA={};t.scB={};applyLook();S.msg="Reset the parameters on "+NAMES[i]+" to defaults. Steps and automation are untouched; use Clear track for those.";queueSave();paint()};
 function fullReset(i){const t=S.tracks[i];t.p={...DEF,...PRE[i]};t.scA={};t.scB={};t.buf=null;t.base=null;for(const n in S.pb)delete S.pb[n][i];t.sl=0;t.mute=false;t.solo=false;NAMES[i]=ORIG[i];COL[i]=ORC[i];t.steps.forEach(s=>{s.on=false;s.lk={};s.cond="always"});if(S.sel===i)S.ed=null;applyLook();S.msg="Fully reset "+ORIG[i]+": sound, sample, name, colour and the pattern "+PL[S.pat]+" steps.";queueSave();paint()}
 $("load").onclick=()=>$("file").click();
+const KITN=["Kick","Snare","Clap","Hat","Open","Tom","Rim","Cow","Clave","Conga","Shaker","Crash","Bass","Stab","Pluck","Pad"];
+const KITS_F=[{id:"f:808",name:"808 Kit"},{id:"f:909",name:"909 Kit"},{id:"f:cr78",name:"CR-78 Kit"},{id:"f:606",name:"606 Kit"},{id:"f:lofi",name:"Lo-Fi Dust Kit"}];
+const KITC={};
+function kitMake(id){const SR=44100,TP=Math.PI*2;
+ const P={"f:808":{k:[52,150,.04,.9,.12],sn:[185,.09,1400,.16,.55],cl:[1500,.22],hh:[.04,7500],oh:[.32,7000],tm:[105,180,.06,.5],cw:[540,800,.22],cv:[2400,.03],cg:[330,400,.3],sh:[6500,.11],cr:[.9,5200],bs:[55,.7],hit:1},
+  "f:cr78":{k:[62,115,.03,.2,.05],sn:[235,.08,2600,.1,.35],cl:[1100,.12],hh:[.022,8800],oh:[.16,8200],tm:[140,175,.04,.28],cw:[620,930,.11],cv:[2500,.022],cg:[400,470,.18],sh:[5200,.07],cr:[.6,6200],bs:[62,.4],hit:0},"f:606":{k:[60,175,.025,.17,.2],sn:[205,.05,2300,.12,.6],cl:[1300,.13],hh:[.022,9000],oh:[.2,8600],tm:[155,215,.04,.2],cw:[600,880,.11],cv:[2700,.02],cg:[380,450,.15],sh:[7200,.06],cr:[.7,6800],bs:[52,.3],hit:1},"f:909":{k:[48,230,.03,.38,.35],sn:[215,.07,1800,.2,.85],cl:[1250,.18],hh:[.03,9000],oh:[.24,8500],tm:[120,220,.05,.32],cw:[560,845,.16],cv:[2600,.02],cg:[360,430,.22],sh:[7500,.08],cr:[1.1,6500],bs:[49,.45],hit:2}}[id==="f:lofi"?"f:909":id];
+ let sd={"f:808":7,"f:909":11,"f:cr78":17,"f:606":19}[id]||13;const clean=id==="f:808"||id==="f:cr78";const rnd=()=>{sd^=sd<<13;sd^=sd>>>17;sd^=sd<<5;return((sd>>>0)/2147483648)-1};
+ const mk=(len,fn)=>{const n=Math.floor(SR*len),d=new Float32Array(n);fn(d,n);return d};
+ const exp=(t,dc)=>Math.exp(-t/dc),saw=p=>2*(p-Math.floor(p))-1,sq=p=>p-Math.floor(p)<.5?1:-1;
+ const hpN=(fc)=>{let y=0;const a=1-Math.exp(-TP*fc/SR);return x=>{y+=a*(x-y);return x-y}};
+ const lpN=(fc)=>{let y=0;const a=1-Math.exp(-TP*Math.min(fc,SR/3)/SR);return x=>{y+=a*(x-y);return y}};
+ const sine=(f0,f1,tau)=>{let ph=0;return t=>{ph+=(f1+(f0-f1)*Math.exp(-t/tau))/SR;return Math.sin(TP*ph)}};
+ const metal=(base)=>[2,3,4.16,5.43,6.79,8.21].map(r=>base*r);
+ const o={};
+ {const[f1,f0,tau,dec,cl]=P.k;o.Kick=mk(Math.min(1.2,dec*2.6+.1),(d,n)=>{const s=sine(f0,f1,tau);for(let i=0;i<n;i++){const t=i/SR;d[i]=s(t)*exp(t,dec)+cl*rnd()*exp(t,.004)}})}
+ {const[tf,td,hp,nd,mx]=P.sn;o.Snare=mk(.4,(d,n)=>{const s=sine(tf*1.3,tf,.02),h=hpN(hp);for(let i=0;i<n;i++){const t=i/SR;d[i]=s(t)*exp(t,td)*.9+h(rnd())*exp(t,nd)*mx}})}
+ {const[bp,dec]=P.cl;o.Clap=mk(.45,(d,n)=>{const h=hpN(bp*.6),l=lpN(bp*3);for(let i=0;i<n;i++){const t=i/SR;let e=0;for(let k=0;k<3;k++){const tt=t-k*.011;if(tt>=0)e+=exp(tt,.004)}const tail=t>=.033?exp(t-.033,dec*.5):0;d[i]=l(h(rnd()))*(e*.6+tail)}})}
+ const HF=[205.3,304.4,369.6,522.7,540,800],hatG=(dc,hp,nz,len,att)=>mk(len,(d,n)=>{const h1=hpN(hp),h2=hpN(hp),l=lpN(Math.min(16000,hp*2.6)),pk=[0,0,0,0,0,0];for(let i=0;i<n;i++){const t=i/SR;let s=0;for(let k=0;k<6;k++)s+=sq(HF[k]*(clean?1:1.04)*t)*(k%2?.8:1);s=s/4+rnd()*nz;d[i]=l(h2(h1(s)))*Math.min(1,t/att)*(exp(t,dc)*.85+exp(t,dc*.25)*.5)}});
+ {const[dc,hp]=P.hh;o.Hat=hatG(dc,hp*.8,clean?.12:id==="f:606"?.22:.35,dc*4+.05,.0005)}
+ {const[dc,hp]=P.oh;o.Open=hatG(dc*.9,hp*.75,clean?.1:id==="f:606"?.2:.3,dc*1.8+.1,.0008)}
+ {const[f1,f0,tau,dc]=P.tm;o.Tom=mk(dc*2.4+.1,(d,n)=>{const s=sine(f0,f1,tau);for(let i=0;i<n;i++){const t=i/SR;d[i]=s(t)*exp(t,dc)+.1*rnd()*exp(t,.006)}})}
+ o.Rim=mk(.12,(d,n)=>{const a=sine(1700,1650,.01),b=sine(480,470,.01);for(let i=0;i<n;i++){const t=i/SR;d[i]=(a(t)*.6+b(t)*.5)*exp(t,.012)+rnd()*exp(t,.003)*.5}});
+ {const[a,b,dc]=P.cw;o.Cow=mk(dc*2.5+.05,(d,n)=>{const l=lpN(3500),h=hpN(300);for(let i=0;i<n;i++){const t=i/SR;d[i]=h(l(sq(a*t)+sq(b*t)))*(exp(t,.008)*.7+exp(t,dc)*.3)}})}
+ {const[f,dc]=P.cv;o.Clave=mk(dc*5,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=Math.sin(TP*f*t)*exp(t,dc)}})}
+ {const[f1,f0,dc]=P.cg;o.Conga=mk(dc*2.5+.1,(d,n)=>{const s=sine(f0,f1,.05);for(let i=0;i<n;i++){const t=i/SR;d[i]=s(t)*exp(t,dc)+.15*rnd()*exp(t,.005)}})}
+ {const[fc,dc]=P.sh;o.Shaker=mk(dc*2.2+.06,(d,n)=>{const h=hpN(fc*.6),l=lpN(fc*1.8);for(let i=0;i<n;i++){const t=i/SR;d[i]=l(h(rnd()))*Math.min(1,t/.012)*exp(t,dc)}})}
+ {const[dc,hp]=P.cr;o.Crash=mk(Math.min(2,dc*2.4),(d,n)=>{const F=metal(hp/10),h=hpN(hp*.6);for(let i=0;i<n;i++){const t=i/SR;let s=0;for(const f of F)s+=sq(f*t);d[i]=h(s/6*.5+rnd()*.7)*(exp(t,dc)*.8+exp(t,.04)*.5)}})}
+ {const[f,dc]=P.bs;o.Bass=mk(dc*2+.2,(d,n)=>{const l=lpN(400);for(let i=0;i<n;i++){const t=i/SR;d[i]=(Math.sin(TP*f*t)+.4*l(saw(f*t)))*Math.min(1,t/.004)*exp(t,dc)}})}
+ {const hit=P.hit;o.Stab=mk(.55,(d,n)=>{const l=lpN(1800+hit*600);for(let i=0;i<n;i++){const t=i/SR;let s=0;for(const f of[220,261.63,329.63])s+=sq(f*t)*.5+saw(f*1.004*t)*.5;d[i]=l(s/3)*exp(t,.22)}})}
+ o.Pluck=mk(.9,(d,n)=>{const L=Math.round(SR/(id==="f:808"?196:220)),b=new Float32Array(L);for(let i=0;i<L;i++)b[i]=rnd();let p=0;for(let i=0;i<n;i++){const j=(p+1)%L;d[i]=b[p];b[p]=.498*(b[p]+b[j]);p=j}});
+ o.Pad=mk(1.3,(d,n)=>{const l=lpN(1400);for(let i=0;i<n;i++){const t=i/SR;let s=0;for(const c of[0,.7,-.7])s+=saw(220*Math.pow(2,c/100)*t);d[i]=l(s/3)*Math.min(1,t/.2)*(t>1?Math.max(0,1.3-t)/.3:1)}});
+ const out=KITN.map(nm=>{let d=o[nm];if(id==="f:lofi"){const hi=nm==="Hat"||nm==="Open"||nm==="Shaker"||nm==="Crash",l=lpN(hi?12000:5500),st=hi?1:3,q=hi?48:64;let hold=0;for(let i=0;i<d.length;i++){if(i%st===0)hold=Math.round(l(d[i])*q)/q;d[i]=hold+(hi?0:rnd()*.012)}}
+  let m=0;for(const v of d)m=Math.max(m,Math.abs(v));const g=m>0?.9/m:1,fo=Math.floor(SR*.012);for(let i=0;i<d.length;i++){let v=d[i]*g;if(i>d.length-fo)v*=(d.length-i)/fo;d[i]=v}
+  const b=new AudioBuffer({length:d.length,numberOfChannels:1,sampleRate:SR});b.copyToChannel(d,0);return b});
+ return out}
+function kitFactory(id){return KITC[id]||(KITC[id]=kitMake(id))}
+
+let KU=[],KSEL="";
+function kitOpts(){const s=$("kitsel");s.innerHTML="";const o=(v,t,p)=>{const e=document.createElement("option");e.value=v;e.textContent=t;(p||s).appendChild(e)};o("","Kit…");const g=document.createElement("optgroup");g.label="Factory";o("f:synth","Built-in synth voices",g);KITS_F.forEach(k=>o(k.id,k.name,g));s.appendChild(g);if(KU.length){const u=document.createElement("optgroup");u.label="My kits";KU.forEach(k=>o(k.id,k.name,u));s.appendChild(u)}s.value=KSEL;if(s.value!==KSEL)s.value="";$("kitdel").disabled=!/^u:/.test(s.value)}
+function kitBufs(id){if(id==="f:synth")return Array(16).fill(null);if(id.startsWith("f:"))return kitFactory(id);const k=KU.find(x=>x.id===id);return k?k.bufs:null}
+function kitName(id){return id==="f:synth"?"Built-in synth voices":(KITS_F.find(k=>k.id===id)||KU.find(k=>k.id===id)||{}).name||"kit"}
+function kitApply(id){const bufs=kitBufs(id);if(!bufs)return;init();pbStore();S.kitU={bases:S.tracks.map(t=>t.base),bufs:S.tracks.map(t=>t.buf),pb:S.pb,id:KSEL};S.pb={};S.tracks.forEach((t,i)=>{const b=bufs[i]||null;t.base=b;t.buf=b});KSEL=id;kitOpts();$("kitundo").hidden=false;S.msg="Loaded "+kitName(id)+" on all 16 tracks. Parameters and steps are unchanged.";if(!S.playing&&!S.sl)trig(S.sel,-1,ctx.currentTime+.01,60/$("bpm").value/4);S.dirty=1;queueSave();renderWave();paint()}
+function kitUndo(){const u=S.kitU;if(!u)return;S.tracks.forEach((t,i)=>{t.base=u.bases[i];t.buf=u.bufs[i]});S.pb=u.pb;KSEL=u.id||"";S.kitU=null;$("kitundo").hidden=true;kitOpts();S.msg="Put the previous samples back.";S.dirty=1;queueSave();renderWave();paint()}
+async function kitSaveUser(){try{await dbSet(KU.map(k=>({id:k.id,name:k.name,bufs:k.bufs.map(serBuf)})),"kits")}catch(e){S.msg="Couldn’t store the kit on this device.";paint()}}
+async function kitLoadUser(){try{const l=await dbGet("kits");if(Array.isArray(l))KU=l.map(k=>({id:k.id,name:k.name,bufs:k.bufs.map(desBuf)}))}catch(e){}kitOpts()}
+function kitNameOpen(on){const i=$("kitnm");i.hidden=!on;$("kitsave").hidden=false;if(on){pbStore();if(!S.tracks.some(t=>t.base||t.buf)){i.hidden=true;S.msg="Kits hold samples, and every track here is still a built-in sound. Load or apply some samples first.";paint();return}i.value="";i.focus()}}
 function useBuf(b,fname){const t=S.tracks[S.sel];t.buf=b;t.sl=0;Object.assign(t.p,{aa:0,ad:.1,asus:1,ahold:1,ar:.15,fa:0,fd:.3,fr:.2,cut:1,famt:0,gate:Math.min(4,Math.max(.1,b.duration/(60/$("bpm").value/4)))});NAMES[S.sel]=fname.replace(/\.[^.]+$/,"").slice(0,24);S.msg="Loaded "+fname+" on track "+(S.sel+1)+". Amp is set to play the whole sample.";if(!S.playing)trig(S.sel,0,ctx.currentTime,60/$("bpm").value/4);queueSave()}
 async function loadFile(f){if(!f)return;init();try{const b=await ctx.decodeAudioData(await f.arrayBuffer());addPool(b,f.name);useBuf(b,f.name)}catch(x){S.msg="Couldn’t read that file. Try a WAV or MP3."}paint()}
 let POOL=[],PV=null,PVi=-1;S.pb={};
@@ -989,6 +1036,11 @@ function buildKeys(){const kb=$("keys");kb.innerHTML="";let w=0;for(let s=-12;s<
   b.onpointerdown=e=>{e.preventDefault();const id="k"+s+"_"+e.pointerId;PK.set(e.pointerId,id);noteOn(s+S.oct*12,undefined,id)};kb.appendChild(b)}}
 function octSet(d){S.oct=Math.max(-1,Math.min(1,S.oct+d));octUI();S.msg="Octave "+(S.oct>0?"+":"")+S.oct;paint()}
 function octUI(){$("octv").textContent="Octave "+(S.oct>0?"+":"")+S.oct;$("octd").disabled=S.oct<=-1;$("octu").disabled=S.oct>=1}
+$("kitsel").onchange=e=>{const v=e.target.value;if(v)kitApply(v);else{KSEL="";kitOpts()}};$("kitundo").onclick=kitUndo;
+$("kitsave").onclick=()=>{kitNameOpen($("kitnm").hidden)};
+$("kitnm").onkeydown=e=>{if(e.key==="Escape"){kitNameOpen(false);return}if(e.key!=="Enter")return;const nm=$("kitnm").value.trim().slice(0,24);if(!nm)return;pbStore();const bufs=S.tracks.map(t=>t.base||t.buf||null);KU.push({id:"u:"+newId(),name:nm,bufs});KSEL=KU[KU.length-1].id;kitNameOpen(false);kitOpts();kitSaveUser();S.msg="Saved kit “"+nm+"”.";paint()};
+let KDT=0;$("kitdel").onclick=()=>{const id=$("kitsel").value;if(!/^u:/.test(id))return;if(!KDT){$("kitdel").textContent="Sure?";KDT=setTimeout(()=>{KDT=0;$("kitdel").textContent="Delete kit"},3000);return}clearTimeout(KDT);KDT=0;$("kitdel").textContent="Delete kit";KU=KU.filter(k=>k.id!==id);KSEL="";kitOpts();kitSaveUser();S.msg="Deleted the kit.";paint()};
+kitLoadUser();
 $("octd").onclick=()=>octSet(-1);$("octu").onclick=()=>octSet(1);octUI();
 const PK=new Map();["pointerup","pointercancel"].forEach(ev=>addEventListener(ev,e=>{const id=PK.get(e.pointerId);if(id){PK.delete(e.pointerId);noteOff(id)}}));
 let MA=null,MID="off",MOCT=0;
