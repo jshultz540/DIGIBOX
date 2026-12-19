@@ -893,6 +893,27 @@ function useBuf(b,fname){const t=S.tracks[S.sel];t.buf=b;t.sl=0;Object.assign(t.
 async function loadFile(f){if(!f)return;init();try{const b=await ctx.decodeAudioData(await f.arrayBuffer());addPool(b,f.name);useBuf(b,f.name)}catch(x){S.msg="Couldn’t read that file. Try a WAV or MP3."}paint()}
 let POOL=[],PV=null,PVi=-1;S.pb={};
 const newId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function factoryPool(){const SR=44100,TP=Math.PI*2;
+ const mk=(name,dur,fn)=>{const n=Math.floor(SR*dur),d=new Float32Array(n);fn(d,n);let m=0;for(let i=0;i<n;i++)if(Math.abs(d[i])>m)m=Math.abs(d[i]);const g=m>0?.85/m:1,fo=Math.floor(SR*.02);for(let i=0;i<n;i++){let v=d[i]*g;if(i>n-fo)v*=(n-i)/fo;d[i]=v}const b=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:SR});b.copyToChannel(d,0);return{id:newId(),name,buf:b,fac:1}};
+ const env=(t,a,dc,sus,rl,len)=>t<a?t/a:t<a+dc?1-(1-sus)*(t-a)/dc:t<len-rl?sus:Math.max(0,sus*(len-t)/rl);
+ const saw=ph=>2*(ph-Math.floor(ph))-1,sq=ph=>ph-Math.floor(ph)<.5?1:-1;
+ const svf=(q)=>{let lo=0,bd=0;return(x,fc)=>{const f=2*Math.sin(Math.PI*Math.min(fc,SR/6)/SR);lo+=f*bd;const hi=x-lo-q*bd;bd+=f*hi;return lo}};
+ const o=[];
+ o.push(mk("Syn Sub Bass",1,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR;d[i]=(Math.sin(TP*55*t)+.15*Math.sin(TP*110*t))*env(t,.005,.3,.8,.15,1)}}));
+ o.push(mk("Syn Saw Bass",1,(d,n)=>{let y=0;for(let i=0;i<n;i++){const t=i/SR,fc=300+1200*Math.exp(-t*6),a=1-Math.exp(-TP*fc/SR);y+=a*(saw(55*t)-y);d[i]=y*env(t,.003,.25,.7,.12,1)}}));
+ o.push(mk("Syn Square Bass",1,(d,n)=>{let y=0;for(let i=0;i<n;i++){const t=i/SR,a=1-Math.exp(-TP*(500+700*Math.exp(-t*8))/SR);y+=a*(sq(82.41*t)-y);d[i]=y*env(t,.004,.2,.75,.12,1)}}));
+ o.push(mk("Syn Acid Bass",1,(d,n)=>{const f=svf(.18);for(let i=0;i<n;i++){const t=i/SR;d[i]=f(saw(55*t),150+2600*Math.exp(-t*7))*env(t,.002,.3,.6,.15,1)}}));
+ o.push(mk("Syn FM Bell",2,(d,n)=>{for(let i=0;i<n;i++){const t=i/SR,ix=5*Math.exp(-t*3);d[i]=Math.sin(TP*440*t+ix*Math.sin(TP*440*3.5*t))*Math.exp(-t*2.2)}}));
+ o.push(mk("Syn Pluck",1.2,(d,n)=>{const L=Math.round(SR/220),b=new Float32Array(L);for(let i=0;i<L;i++)b[i]=Math.random()*2-1;let p=0;for(let i=0;i<n;i++){const j=(p+1)%L;d[i]=b[p];b[p]=.4985*(b[p]+b[j]);p=j}}));
+ o.push(mk("Syn Lead",1,(d,n)=>{let y=0;for(let i=0;i<n;i++){const t=i/SR,vb=1+.004*Math.sin(TP*5.5*t)*Math.min(1,t*3),s=(saw(220*vb*t)+saw(220.9*vb*t)+saw(219.2*vb*t))/3,a=1-Math.exp(-TP*3200/SR);y+=a*(s-y);d[i]=y*env(t,.01,.2,.8,.15,1)}}));
+ o.push(mk("Syn Pad",2,(d,n)=>{let y=0;const dt=[0,.7,-.7,1.6,-1.6];for(let i=0;i<n;i++){const t=i/SR;let s=0;for(const c of dt)s+=saw(220*Math.pow(2,c/100)*t);s/=5;const a=1-Math.exp(-TP*(900+900*Math.min(1,t))/SR);y+=a*(s-y);d[i]=y*env(t,.5,.4,.85,.6,2)}}));
+ o.push(mk("Syn Organ",1,(d,n)=>{const H=[[1,1],[2,.8],[3,.5],[4,.4],[6,.25],[8,.18]];for(let i=0;i<n;i++){const t=i/SR;let s=0;for(const[h,a]of H)s+=a*Math.sin(TP*220*h*t);d[i]=s*env(t,.008,.05,.9,.08,1)}}));
+ o.push(mk("Syn Stab",.6,(d,n)=>{let y=0;for(let i=0;i<n;i++){const t=i/SR;let s=0;for(const f of[220,261.63,329.63])s+=saw(f*t)+saw(f*1.004*t);s/=6;const a=1-Math.exp(-TP*(700+3000*Math.exp(-t*9))/SR);y+=a*(s-y);d[i]=y*env(t,.002,.15,.2,.15,.6)}}));
+ o.push(mk("Syn Zap",.5,(d,n)=>{let ph=0;for(let i=0;i<n;i++){const t=i/SR,f=80+1900*Math.exp(-t*14);ph+=f/SR;d[i]=Math.sin(TP*ph)*Math.exp(-t*5)}}));
+ o.push(mk("Syn Riser",2,(d,n)=>{const f=svf(.35);for(let i=0;i<n;i++){const t=i/SR;d[i]=f(Math.random()*2-1,200+Math.pow(t/2,2)*7000)*Math.pow(t/2,1.5)}}));
+ o.push(mk("Syn 808 Kick",1,(d,n)=>{let ph=0;for(let i=0;i<n;i++){const t=i/SR,f=45+110*Math.exp(-t*28);ph+=f/SR;d[i]=Math.sin(TP*ph)*Math.exp(-t*4.5)}}));
+ return o}
+POOL=factoryPool();
 function pbStore(){S.tracks.forEach((t,i)=>{if(t.base==null&&t.buf)t.base=t.buf;const o=S.pb[S.pat]||(S.pb[S.pat]={});if(t.buf&&t.buf!==t.base)o[i]=t.buf;else delete o[i]})}
 function pbEnter(n){S.tracks.forEach((t,i)=>{t.buf=(S.pb[n]&&S.pb[n][i])||t.base||null})}
 function effBuf(ti,pat){return(S.pb[pat]&&S.pb[pat][ti])||S.tracks[ti].base||null}
@@ -1069,7 +1090,7 @@ function toDb(s){const P=packBufs(s.tr.map(x=>x.base||null),s.pb||{},s.tr.map(x=
 function fromDb(d){if(!d.ub)return{...d,tr:d.tr.map(x=>{const b=desBuf(x.buf);return{...x,buf:b,base:b}})};const u=unpackBufs(d.ub,d.bi,d.pbi,[]);return{...d,pb:u.pb,tr:d.tr.map((x,i)=>({...x,base:u.bases[i],buf:d.cu[i]>=0?u.U[d.cu[i]]:null}))}}
 function loadSnap(){dbGet("snapshot").then(d=>{if(d&&d.tr&&d.pats&&!SNAP){SNAP=fromDb(d);$("srecall").disabled=false}}).catch(()=>{})}
 $("srecall").onclick=()=>{if(!SNAP)return;fl("srecall");memRestore(SNAP);paint();if(S.mix&&typeof mixPaint==="function")mixPaint();queueSave()};
-function newProj(){poolStop();POOL=[];S.pb={};S.tracks.forEach(t=>{t.base=null});poolPaint();$("pname").value="";S.pats=Array.from({length:16},blank);S.tracks.forEach((t,i)=>{t.p={...DEF,...PRE[i]};t.scA={};t.scB={};t.buf=null;t.sl=0;t.mute=false;t.solo=false;NAMES[i]=ORIG[i];COL[i]=ORC[i]});applyLook();sgLoad([],false,true);S.chain=null;S.xf=0;S.sc=null;xfUI();Object.assign(G,GD);$("bpm").value=112;S.pm=pmLoad(null,[]);S.pat=0;applyPat(0);if(ctx){fx();mkRev()}}
+function newProj(){poolStop();POOL=factoryPool();S.pb={};S.tracks.forEach(t=>{t.base=null});poolPaint();$("pname").value="";S.pats=Array.from({length:16},blank);S.tracks.forEach((t,i)=>{t.p={...DEF,...PRE[i]};t.scA={};t.scB={};t.buf=null;t.sl=0;t.mute=false;t.solo=false;NAMES[i]=ORIG[i];COL[i]=ORC[i]});applyLook();sgLoad([],false,true);S.chain=null;S.xf=0;S.sc=null;xfUI();Object.assign(G,GD);$("bpm").value=112;S.pm=pmLoad(null,[]);S.pat=0;applyPat(0);if(ctx){fx();mkRev()}}
 const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)},unb64=s=>{const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
 const encCh=c=>{const o=new Int16Array(c.length);for(let i=0;i<c.length;i++){const v=Math.max(-1,Math.min(1,c[i]));o[i]=v<0?v*32768:v*32767}return b64(new Uint8Array(o.buffer))},decCh=s=>{const u=unb64(s),i16=new Int16Array(u.buffer,0,u.length>>1),o=new Float32Array(i16.length);for(let i=0;i<o.length;i++)o[i]=i16[i]/(i16[i]<0?32768:32767);return o};
 $("psave").onclick=async()=>{try{const d=snap(),o={digibox:1,name:d.name,bpm:d.bpm,G:d.G,pat:d.pat,pats:d.pats,names:d.names,cols:d.cols,song:d.song,gon:d.gon,grep:d.grep,chain:d.chain,pm:d.pm,ub:d.ub.map(x=>({sr:x.sr,ch:x.ch.map(encCh)})),bi:d.bi,pbi:d.pbi,pool:d.pool,tr:d.tr.map(x=>({...x,buf:x.buf?{sr:x.buf.sr,ch:x.buf.ch.map(encCh)}:null}))},blob=new Blob([JSON.stringify(o)],{type:"application/json"}),fn=(($("pname").value.replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,60))||"digibox-project")+".json";
