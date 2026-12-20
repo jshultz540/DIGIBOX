@@ -263,7 +263,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="row" id="lenrow">
   <div class="kv"><label for="len">Length</label><button class="btn" id="lenm" aria-label="Shorter by 8 steps" title="Shorter by 8 steps. Use the arrows in the number box for one step.">−</button><input type="number" id="len" min="1" max="64" value="16" style="width:64px"><button class="btn" id="lenp" aria-label="Longer by 8 steps" title="Longer by 8 steps. Use the arrows in the number box for one step.">+</button><button class="btn" id="dbl" title="Double this track's length and copy its steps and locks into the new half">Double</button></div>
   <div class="kv" id="pgs"></div>
-  <button class="btn" id="lenall" title="Give every track in this pattern the same length">Length to all tracks</button><button class="btn" id="clrtrk" title="Clear this track's steps in this pattern; the sound is untouched">Clear track</button>
+  <button class="btn" id="lenall" title="Give every track in this pattern the same length">Length to all tracks</button><button class="btn" id="clrtrk" title="Clear this track's steps in this pattern; the sound is untouched">Clear track</button><button class="btn" id="qtrk" title="Quantize: snap this track's trigs to the step grid. Press it once, it is not a toggle. Applies to every selected track when several are selected.">Quantize</button>
  </div>
  <div class="hint" id="hint"></div>
  <div class="row">
@@ -1442,6 +1442,8 @@ $("ppaste").onclick=()=>{if(S.clip){fbk("ppaste","Pasted ✓");put(S.pat,S.clip)
 $("mxssave").onclick=()=>{$("ssave").click();fl("mxssave");$("mxrecall").disabled=false;$("sqrecall").disabled=false};$("mxrecall").onclick=()=>{if($("srecall").disabled)return;$("srecall").click();fl("mxrecall")};
 $("sqssave").onclick=()=>{$("ssave").click();fl("sqssave");$("sqrecall").disabled=false};$("sqrecall").onclick=()=>{if($("srecall").disabled)return;$("srecall").click();fl("sqrecall")};
 $("sqcopy").onclick=()=>{$("pcopy").click();fbk("sqcopy","Copied ✓")};$("sqpaste").onclick=()=>{if(S.clip)fbk("sqpaste","Pasted ✓");$("ppaste").click();if(!S.clip)fbk("sqpaste","Copy first",0)};
+function quantTrack(){const ids=S.msel&&S.msel.length>1&&S.msel.includes(S.sel)?S.msel:[S.sel];let n=0;ids.forEach(i=>{const tr=S.tracks[i];if(!tr)return;tr.steps.forEach(s=>{if(s.on&&s.lk&&s.lk.mt){delete s.lk.mt;n++}})});S.dirty=1;S.msg=n?"Quantized "+n+" trig"+(n===1?"":"s")+" on "+(ids.length>1?ids.length+" tracks":"track "+(S.sel+1))+".":"Already on the grid.";paint()}
+$("qtrk").onclick=()=>{fbk("qtrk","Quantized ✓");quantTrack()};
 $("pclear").onclick=()=>{fbk("pclear","Cleared ✓");S.pats[S.pat].forEach(a=>a.forEach(s=>{s.on=false;s.cond="always";s.lk={}}));S.ed=null;S.msg="Cleared pattern "+PL[S.pat]+".";paint()};
 function kitSync(){const s=$("kitsel");if(!s)return;const v=kitCur();if(s.value!==v){s.value=v;if(s.value!==v)s.value=""}$("kitdel").disabled=!/^u:/.test(s.value)}
 function patPaint(){kitSync();const ch=S.chain;[...PB.children].forEach((b,i)=>{b.classList.toggle("chain",!!ch&&ch.includes(i));b.classList.toggle("on",i===S.pat);b.classList.toggle("psel",pgOn()&&S.psel.includes(i));b.classList.toggle("q",S.nq===i);b.classList.toggle("has",S.pats[i].some(t=>t.some(s=>s.on)))});sqpSync();$("plabel").textContent=ch?"Chain "+(ch.length>5?PL[ch[0]]+" → … → "+PL[ch[ch.length-1]]:ch.map(i=>PL[i]).join(" → ")):(pgOn()?"Patterns "+S.psel.map(n=>PL[n]).join("+"):"Pattern "+PL[S.pat])+(S.nq!==null?" → "+PL[S.nq]:"")}
@@ -1979,7 +1981,7 @@ function sqCur(){if(!S.sv||!SQ.cells.length)return;SQ.cur.forEach(b=>b.classList
 
 /* MIDI learn */
 S.mmap=[];try{S.mmap=JSON.parse(localStorage.getItem("digibox.mmap")||"[]")||[]}catch(x){}
-const MML={on:false,w:null},MMB=["play","stopbtn","recmode","mutemode","solomode","selmode","allmode","lockmode","undo","redo","metro"],MMX={fd:"level",pn:"pan",sdv:"sd",srv:"sr"},MMR={level:[0,1],pan:[-1,1],sd:[0,1],sr:[0,1]},MMP=new Map(),MMV={};let MMVEL;
+const MML={on:false,w:null},MMB=["play","stopbtn","qtrk","recmode","mutemode","solomode","selmode","allmode","lockmode","undo","redo","metro"],MMX={fd:"level",pn:"pan",sdv:"sd",srv:"sr"},MMR={level:[0,1],pan:[-1,1],sd:[0,1],sr:[0,1]},MMP=new Map(),MMV={};let MMVEL;
 const mmSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function mmSave(){try{localStorage.setItem("digibox.mmap",JSON.stringify(S.mmap))}catch(x){}queueSave()}
 function mmTarget(el){if(!el||!el.closest)return null;{const pb=el.closest("#tracks .tr");if(pb)return{t:"p",i:[...T.children].indexOf(pb)}}const kn=el.closest("#knobs .kn");if(kn&&kn.id.startsWith("k_"))return{t:"k",key:kn.id.slice(2)};const ch=el.closest("#mixer .ch");if(ch){const c=[...ch.classList],inp=el.closest("input");if(inp)for(const k in MMX)if(inp.classList.contains(k))return{t:"m",i:[...MX.children].indexOf(ch),key:MMX[k]}}if(el.closest("#xf"))return{t:"x"};const b=el.closest("button");if(b&&MMB.includes(b.id))return{t:"b",id:b.id};return null}
