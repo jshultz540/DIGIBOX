@@ -160,7 +160,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <button class="btn" id="mixbtn"><span class="lg">Mixer</span><span class="sm">Mix</span></button>
   <div id="menu" hidden>
    <input type="text" id="pname" placeholder="Project name" maxlength="60" aria-label="Project name">
-   <button class="btn" id="psave" title="Download this project as a file, samples included">Save as…</button>
+   <button class="btn" id="psave" title="Save this project as a file, samples included. In Chrome or Edge you pick the folder and name, and it opens in the same folder next time. Other browsers download it.">Save as…</button>
    <button class="btn" id="pload" title="Open a project file">Open file</button><input type="file" id="pfile" accept=".json,application/json" hidden>
    <div class="kv"><label for="midin">MIDI in</label><select id="midin" aria-label="MIDI input"><option value="off">Off</option></select></div>
    <div class="kv"><label for="midoct">MIDI octave</label><select id="midoct" aria-label="MIDI octave shift"></select></div>
@@ -1488,7 +1488,9 @@ const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.a
 const encCh=c=>{const o=new Int16Array(c.length);for(let i=0;i<c.length;i++){const v=Math.max(-1,Math.min(1,c[i]));o[i]=v<0?v*32768:v*32767}return b64(new Uint8Array(o.buffer))},decCh=s=>{const u=unb64(s),i16=new Int16Array(u.buffer,0,u.length>>1),o=new Float32Array(i16.length);for(let i=0;i<o.length;i++)o[i]=i16[i]/(i16[i]<0?32768:32767);return o};
 $("psave").onclick=async()=>{try{const d=snap(),o={digibox:1,...d,ub:d.ub.map(x=>({sr:x.sr,ch:x.ch.map(encCh)})),tr:d.tr.map(x=>({...x,buf:x.buf?{sr:x.buf.sr,ch:x.buf.ch.map(encCh)}:null}))},blob=new Blob([JSON.stringify(o)],{type:"application/json"}),fn=(($("pname").value.replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,60))||"digibox-project")+".json";
  let dl=null;try{dl=window.claude&&await claude.use("downloads")}catch(_){}
- if(dl){await dl.save({filename:fn,data:blob});S.msg="Project file saved."}
+ let fh=null;if(!dl&&window.showSaveFilePicker){try{fh=await showSaveFilePicker({id:"digibox-projects",startIn:"documents",suggestedName:fn,types:[{description:"Digibox project",accept:{"application/json":[".json"]}}]})}catch(e){if(e&&e.name==="AbortError"){S.msg="Save cancelled.";paint();return}fh=null}}
+ if(fh){const w=await fh.createWritable();await w.write(blob);await w.close();S.msg="Saved "+fh.name+"."}
+ else if(dl){await dl.save({filename:fn,data:blob});S.msg="Project file saved."}
  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);S.msg="Project file saved."}
  paint()}catch(e){S.msg=e&&e.code==="declined"?"Save cancelled.":(e&&e.code==="host_unavailable"?"This app can’t save files. Open Digibox in a browser to save the project.":"Couldn’t save the project file.");paint()}};
 $("pload").onclick=()=>$("pfile").click();
