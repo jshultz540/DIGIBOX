@@ -164,6 +164,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
    <button class="btn" id="pload" title="Open a project file">Open file</button><input type="file" id="pfile" accept=".json,application/json" hidden>
    <div class="kv"><label for="midin">MIDI in</label><select id="midin" aria-label="MIDI input"><option value="off">Off</option></select></div>
    <div class="kv"><label for="midoct">MIDI octave</label><select id="midoct" aria-label="MIDI octave shift"></select></div>
+   <div class="kv"><label for="latsel">Audio latency</label><select id="latsel" aria-label="Audio latency"><option value="0">Standard</option><option value="1">Low (recommended)</option><option value="2">Lowest (may crackle)</option></select></div><span class="hint" id="latinfo"></span>
    <button class="btn" id="midil" title="Map knobs, faders and buttons to your MIDI controller">MIDI learn</button><span class="hint" id="midis"></span>
    <button class="btn" id="newp">New</button>
    <span class="hint" id="svs"></span>
@@ -339,12 +340,16 @@ function iosAudio(){try{if(navigator.audioSession)navigator.audioSession.type="p
   IOSA.play().catch(()=>{})}catch(e){}}
 ["pointerdown","touchend","keydown"].forEach(ev=>addEventListener(ev,()=>{iosAudio();if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})},{passive:true}));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})});
-function init(){if(ctx)return;iosAudio();ctx=new (window.AudioContext||window.webkitAudioContext)();
+const LAT=(()=>{try{const v=localStorage.getItem("digibox.lat");return v===null?1:+v||0}catch(e){return 1}})();
+let MCR="";
+const SOFTC=(()=>{const c=new Float32Array(4097);for(let i=0;i<4097;i++){const v=2*(i/2048-1),a=Math.abs(v);c[i]=a<=.85?v:Math.sign(v)*(.85+.15*Math.tanh((a-.85)/.15))}return c})();
+function mcpRoute(){if(!TP||!MCP||LAT<1)return;const want=G.cmp>0||scOn(),k=want+"|"+!!LFN;if(k===MCR)return;MCR=k;try{TP.o.disconnect()}catch(e){}if(want)TP.o.connect(MCP);else TP.o.connect(LFN||MMK)}
+function init(){if(ctx)return;iosAudio();const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC(LAT>=2?{latencyHint:0}:{latencyHint:"interactive"})}catch(e){ctx=new AC()}
  master=ctx.createGain();master.gain.value=.8;
  MD=ctx.createWaveShaper();MF=ctx.createBiquadFilter();ME=[0,1,2,3].map(()=>ctx.createBiquadFilter());MCP=ctx.createDynamicsCompressor();MCP.knee.value=30;MMK=ctx.createGain();MVOL=ctx.createGain();MAN=ctx.createAnalyser();MAN.fftSize=2048;MAN.smoothingTimeConstant=.8;MAI=ctx.createAnalyser();MAI.fftSize=2048;MAI.smoothingTimeConstant=0;
  const sp=ctx.createChannelSplitter(2),mg=ctx.createChannelMerger(2),lim=ctx.createDynamicsCompressor();lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
  MW={ll:ctx.createGain(),lr:ctx.createGain(),rl:ctx.createGain(),rr:ctx.createGain()};
- master.connect(MD);MD.connect(MF);MF.connect(ME[0]);ME[0].connect(ME[1]);ME[1].connect(ME[2]);ME[2].connect(ME[3]);mkTape();ME[3].connect(MAI);MCP.connect(MMK);MMK.connect(sp);sp.connect(MW.ll,0);sp.connect(MW.lr,0);sp.connect(MW.rl,1);sp.connect(MW.rr,1);MW.ll.connect(mg,0,0);MW.rl.connect(mg,0,0);MW.rr.connect(mg,0,1);MW.lr.connect(mg,0,1);mg.connect(lim);lim.connect(MVOL);MVOL.connect(ctx.destination);MVOL.connect(MAN);
+ master.connect(MD);MD.connect(MF);MF.connect(ME[0]);ME[0].connect(ME[1]);ME[1].connect(ME[2]);ME[2].connect(ME[3]);mkTape();ME[3].connect(MAI);MCP.connect(MMK);MMK.connect(sp);sp.connect(MW.ll,0);sp.connect(MW.lr,0);sp.connect(MW.rl,1);sp.connect(MW.rr,1);MW.ll.connect(mg,0,0);MW.rl.connect(mg,0,0);MW.rr.connect(mg,0,1);MW.lr.connect(mg,0,1);if(LAT>=1){const pg=ctx.createGain();pg.gain.value=.5;const sc2=ctx.createWaveShaper();sc2.curve=SOFTC;sc2.oversample="none";mg.connect(pg);pg.connect(sc2);sc2.connect(MVOL)}else{mg.connect(lim);lim.connect(MVOL)}MVOL.connect(ctx.destination);MVOL.connect(MAN);
  noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  dly=ctx.createDelay(2);dfb=ctx.createGain();dtn=ctx.createBiquadFilter();dtn.type="lowpass";dly.connect(dtn);dtn.connect(dfb);dfb.connect(dly);dtn.connect(master);
  rev=ctx.createConvolver();const rr=ctx.createGain();rr.gain.value=.8;rev.connect(rr);rr.connect(master);mkChorus();mkRev();fx();if(ctx.audioWorklet&&WURL)ctx.audioWorklet.addModule(WURL).then(()=>{ctx.wk=1;try{fx()}catch(_){}}).catch(()=>{})}
@@ -379,7 +384,7 @@ function mfx(imm){if(!MVOL)return;const t=ctx.currentTime,f=G.mflt,ST=(p,v)=>imm
  if(ME)ME.forEach((f,i)=>{const n=i+1,on=G.meqon>0;f.type=n===1?(G.me1t>0?"lowshelf":"peaking"):n===4?(G.me4t>0?"highshelf":"peaking"):"peaking";ST(f.frequency,20*Math.pow(1000,G["me"+n+"p"]));ST(f.gain,on?G["me"+n+"g"]:0);f.Q.value=G["me"+n+"q"]});
  if(TP){const on=G.tpon>0,mx=on?G.tpmix:0;ST(TP.dry.gain,1-mx);ST(TP.wet.gain,mx);ST(TP.pre.gain,Math.pow(10,G.tpdrv*18/20));ST(TP.post.gain,Math.pow(10,-G.tpdrv*9/20));ST(TP.bump.gain,on?G.tpbump*G.tpmix:0);ST(TP.lp.frequency,20000*Math.pow(.2,on?G.tphf*G.tpmix:0))}
  lfEns();if(LFN){const q=LFN.parameters;[["on",G.lfon],["mix",G.lfmix],["rate",G.lfrate],["bits",G.lfbit],["tone",G.lftone],["nz",G.lfnz],["wow",G.lfwow],["drv",G.lfdrv]].forEach(([k,v])=>{q.get(k).value=v})}
- {const co=G.cmp>0;scEns();const sc=scOn();MCP.threshold.value=co&&!sc?G.cth:0;MCP.ratio.value=co&&!sc?G.cratio:1;if(SCN&&!sc)try{SCN.gain.setTargetAtTime(1,ctx.currentTime,.01)}catch(_){}MCP.attack.value=G.catk/1000;MCP.release.value=G.crel/1000;MMK.gain.value=co?Math.pow(10,G.cmk/20):1}
+ {const co=G.cmp>0;scEns();const sc=scOn();MCP.threshold.value=co&&!sc?G.cth:0;MCP.ratio.value=co&&!sc?G.cratio:1;if(SCN&&!sc)try{SCN.gain.setTargetAtTime(1,ctx.currentTime,.01)}catch(_){}MCP.attack.value=G.catk/1000;MCP.release.value=G.crel/1000;MMK.gain.value=co?Math.pow(10,G.cmk/20):1;mcpRoute()}
  const a=(1+G.mwid)/2,b=(1-G.mwid)/2;MW.ll.gain.value=a;MW.rr.gain.value=a;MW.lr.gain.value=b;MW.rl.gain.value=b}
 const DFM=[1,2/3,1.5];
 function dlyT(sd){return Math.min(1.9,G.dsync>0?(+G.dms||250)/1000:G.dtime*(DFM[G.dfeel|0]||1)*sd)}
@@ -1179,7 +1184,7 @@ SC.ondragover=e=>{e.preventDefault();SC.classList.add("drop")};SC.ondragleave=()
 SC.ondrop=e=>{e.preventDefault();SC.classList.remove("drop");loadFile(e.dataTransfer.files[0])};
 addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>e.preventDefault());
 const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],KM={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,";":16};S.oct=0;S.chrom=false;
-function note(sm,vel,at){init();ctx.resume();if(mdOn(S.tracks[S.sel])){moNote(sm,vel,at);return}const ti=S.sel,tr=S.tracks[ti],tu=Math.max(-24,Math.min(24,tr.p.tune+sm)),lv=vel!=null?Math.max(.01,Math.min(1,tr.p.level*vel)):null,ov={tune:tu};if(lv!==null)ov.level=lv;if((tr.p.mach|0)===6){if(vel!=null)ov.xvl=vel;if(!at&&MO.lastId!=null){ov.live=MO.lastId;ov.ahold=1;ov.gate=300}}if((tr.p.mach|0)===3&&tr.p.cchrom>0){const C=tr.buf&&cutsOf(tr,tr.p);if(C)ov.slice=Math.max(1,Math.min(S.chs||1,C.length-1))}trig(ti,-1,at||ctx.currentTime+.005,60/$("bpm").value/4,ov);
+function note(sm,vel,at){init();ctx.resume();if(mdOn(S.tracks[S.sel])){moNote(sm,vel,at);return}const ti=S.sel,tr=S.tracks[ti],tu=Math.max(-24,Math.min(24,tr.p.tune+sm)),lv=vel!=null?Math.max(.01,Math.min(1,tr.p.level*vel)):null,ov={tune:tu};if(lv!==null)ov.level=lv;if((tr.p.mach|0)===6){if(vel!=null)ov.xvl=vel;if(!at&&MO.lastId!=null){ov.live=MO.lastId;ov.ahold=1;ov.gate=300}}if((tr.p.mach|0)===3&&tr.p.cchrom>0){const C=tr.buf&&cutsOf(tr,tr.p);if(C)ov.slice=Math.max(1,Math.min(S.chs||1,C.length-1))}trig(ti,-1,at||ctx.currentTime+(LAT>=1?.003:.005),60/$("bpm").value/4,ov);
  const rec=()=>{if(S.lock&&S.ed!==null){putNote(tr,S.ed,tu,lv,"L"+ti+":"+S.ed);paint()}else if(S.playing&&S.rec)recNote(tr,tu,lv)};if(at)setTimeout(rec,Math.max(0,(at-ctx.currentTime)*1000));else rec()}
 let RCN=null;
 function recTrig(tr){const j=curIdx(tr);if(j===null)return;const sd=60/$("bpm").value/4,L=tr.steps.length;let f=S.stT!=null?(ctx.currentTime-S.stT)/sd:0;f=Math.max(0,Math.min(.999,f));const g=QG[G.qg|0][1],P=j+f,Q=G.qon?Math.round(P/g)*g:P;let st=Math.floor(Q+1e-6),mt=Q-st;if(mt>=.5){st++;mt-=1}if(Math.abs(mt)<.001)mt=0;const s=tr.steps[((st%L)+L)%L];s.on=true;if(mt)s.lk.mt=mt;else delete s.lk.mt;paint()}
@@ -1362,6 +1367,9 @@ function midiBind(){if(!MA)return;MA.inputs.forEach(i=>{i.onmidimessage=(MID==="
 function midiMsg(e){const d=e.data,s=d[0]&0xf0;if(mmHandle(d))return;if(msIn(d))return;if(mdOn(S.tracks[S.sel])&&moIn(d))return;if((S.tracks[S.sel].p.mach|0)===3&&!(S.tracks[S.sel].p.cchrom>0)){if(s===0x90&&d[2]>0)chopHit(d[1]-36,d[2]/127);return}if(s===0x90&&d[2]>0)noteOn(d[1]-60+MOCT*12,d[2]/127,"m"+d[1]);else if(s===0x80||s===0x90)noteOff("m"+d[1])}
 $("midin").onchange=async e=>{const v=e.target.value;MID=v;midiBind();try{localStorage.setItem("digibox.midi",v)}catch(x){}midiList()};
 $("midin").onfocus=$("midin").onmousedown=async()=>{if(!MA){await midiInit();midiList()}};
+$("latsel").value=String(LAT);$("latsel").onchange=e=>{try{localStorage.setItem("digibox.lat",e.target.value)}catch(x){}S.msg="Audio latency changed. Reload the page to apply it.";paint();latInfo()};
+function latInfo(){const e=$("latinfo");if(!e)return;const dev=ctx?Math.round(((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000):null,chain=(LAT>=1?(G.cmp>0?6:0):12);e.textContent=(dev===null?"Starts when audio starts. ":"Browser and device about "+dev+" ms. ")+"Master chain adds about "+chain+" ms. Most of the rest is your audio interface's buffer size."}
+setInterval(()=>{const m=$("menu");if(m&&!m.hidden)latInfo()},1000);
 $("midoct").onchange=e=>{MOCT=+e.target.value;try{localStorage.setItem("digibox.moct",MOCT)}catch(x){}};
 (async()=>{let v=null,o=0;try{v=localStorage.getItem("digibox.midi");o=+localStorage.getItem("digibox.moct")||0}catch(x){}MOCT=Math.max(-3,Math.min(3,o));$("midoct").value=MOCT;if(v&&v!=="off"&&navigator.requestMIDIAccess&&await midiInit()){MID=v;midiList();$("midin").value=MID}})();
 const ARR=[["1/4",4],["1/8",2],["1/16",1],["1/32",.5],["1/16T",2/3],["1/8T",4/3]],ARP={on:false,hold:false,mode:0,rate:2,held:[],down:new Set(),i:0,dir:1,nx:null};
