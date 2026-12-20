@@ -179,7 +179,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <li><b>Play / Stop.</b> <kbd>Space</kbd> also starts and stops (not while typing in a field). <kbd>Shift</kbd>+<kbd>Space</kbd> arms or disarms Rec.</li>
 <li><b>Double-tap Stop</b> cuts everything that is still sounding, delay and reverb tails included.</li>
 <li><b>Record</b> (main page) stores trigs, knob moves and played notes onto the steps while the pattern plays. Tapping a track records a trig unless Mute, Solo, Sel or All is on. <b>Undo rec</b> and <b>Redo rec</b> (next to Undo and Redo) take back or bring back everything recorded since Rec was armed.</li>
-<li><b>MIDI learn.</b> Open the project menu, press <b>MIDI learn</b>, click any knob, fader, crossfader or transport/mode button, then move a control on your keyboard or pad controller. Right-click a mapped control to remove it. Chrome, Edge or Opera on a computer or Android is needed (not Safari).</li>
+<li><b>MIDI learn.</b> Open the project menu, press <b>MIDI learn</b>, click any knob, fader, crossfader, transport/mode button or <b>track pad</b>, then move a control on your keyboard or pad controller. A mapped track pad works like tapping it, so it follows Sel, Mute and Solo mode. Right-click a mapped control to remove it. Chrome, Edge or Opera on a computer or Android is needed (not Safari).</li>
 <li><b>Tempo.</b> Tap the ♩ button for tempo, swing, metronome and quantize. Drag up or down on it to change the tempo, or use Tap to tap it in.</li></ul></section>
 <section><h3>Tracks</h3><ul>
 <li><b>Tap a track</b> to play and select it. With <b>Sel</b> on, tapping only selects. <b>Right-click or hold Sel</b> for multi-select options: tap tracks, or tap patterns, to add them to a group. Sel is also on the Mixer page.</li>
@@ -960,10 +960,10 @@ function robot(){let a,b,up,spread,eyes=1,lamp=0,dx=0,jump=0;const t=Date.now();
 RB.tabIndex=0;RB.setAttribute("role","button");RB.setAttribute("aria-label","Change the robot’s dance");RB.title="Click to change the dance. It also changes with the pattern.";RB.style.cursor="pointer";
 const RN=["Bounce","Swing","Shuffle"];RB.onclick=()=>{S.dance=(S.dance+1)%3;S.demo=Date.now()+1800;RK="";S.msg="Robot dance: "+RN[S.dance]+".";paint()};RB.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();RB.click()}};
 
-function start(){init();ctx.resume();S.playing=true;S.pos=0;S.ab=0;S.loop=0;SG.start=true;CH.start=true;next=ctx.currentTime+.05;q=[];timer=setInterval(tick,25);$("play").classList.add("on");smPlayUi()}
-function stop(){moAllOff();MO.fill={};if(LPR.wait)lpCancel();prFinish();PR.go=false;PRO={};S.recK=null;S.playing=false;if(S.wst!=null){S.wst=null;renderWave()}setTimeout(()=>{follow(true);sqCur()},0);S.nq=null;clearInterval(timer);q=[];S.step=null;paintCur();$("play").classList.remove("on");smPlayUi()}
+function start(){init();ctx.resume();S.playing=true;S.pos=0;S.ab=0;S.loop=0;SG.start=true;CH.start=true;next=ctx.currentTime+.05;q=[];timer=setInterval(tick,25);$("play").classList.add("on");$("play").title="Stop";$("play").setAttribute("aria-label","Stop");smPlayUi()}
+function stop(){moAllOff();MO.fill={};if(LPR.wait)lpCancel();prFinish();PR.go=false;PRO={};S.recK=null;S.playing=false;if(S.wst!=null){S.wst=null;renderWave()}setTimeout(()=>{follow(true);sqCur()},0);S.nq=null;clearInterval(timer);q=[];S.step=null;paintCur();$("play").classList.remove("on");$("play").title="Play";$("play").setAttribute("aria-label","Play");smPlayUi()}
 function togglePlay(){S.playing?stop():start()}
-$("play").onclick=()=>{if(!S.playing)start()};function panic(){moAllOff();if(S.playing)stop();if(!ctx)return;
+$("play").onclick=togglePlay;function panic(){moAllOff();if(S.playing)stop();if(!ctx)return;
  try{poolStop()}catch(_){}try{smPrevStop()}catch(_){}if(typeof ARP!=="undefined"){try{arpClear()}catch(_){}}
  try{const o=master;o.gain.cancelScheduledValues(0);o.gain.value=0;o.disconnect()}catch(_){}
  master=ctx.createGain();master.gain.value=.8;master.connect(MD);
@@ -1951,9 +1951,9 @@ S.mmap=[];try{S.mmap=JSON.parse(localStorage.getItem("digibox.mmap")||"[]")||[]}
 const MML={on:false,w:null},MMB=["play","stopbtn","recmode","mutemode","solomode","selmode","allmode","lockmode","undo","redo","metro"],MMX={fd:"level",pn:"pan",sdv:"sd",srv:"sr"},MMR={level:[0,1],pan:[-1,1],sd:[0,1],sr:[0,1]},MMP=new Map(),MMV={};
 const mmSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function mmSave(){try{localStorage.setItem("digibox.mmap",JSON.stringify(S.mmap))}catch(x){}queueSave()}
-function mmTarget(el){if(!el||!el.closest)return null;const kn=el.closest("#knobs .kn");if(kn&&kn.id.startsWith("k_"))return{t:"k",key:kn.id.slice(2)};const ch=el.closest("#mixer .ch");if(ch){const c=[...ch.classList],inp=el.closest("input");if(inp)for(const k in MMX)if(inp.classList.contains(k))return{t:"m",i:[...MX.children].indexOf(ch),key:MMX[k]}}if(el.closest("#xf"))return{t:"x"};const b=el.closest("button");if(b&&MMB.includes(b.id))return{t:"b",id:b.id};return null}
-function mmName(t){if(t.t==="k")return pLabel(t.key);if(t.t==="m")return "Track "+(t.i+1)+" "+({level:"volume",pan:"pan",sd:"delay send",sr:"reverb send"})[t.key];if(t.t==="x")return "Crossfader";return ($(t.id).textContent||"").trim()||t.id}
-function mmEls(t){if(t.t==="k"){const e=$("k_"+t.key);return e?[e]:[]}if(t.t==="m"){const ch=MX.children[t.i];if(!ch)return[];const c=Object.keys(MMX).find(k=>MMX[k]===t.key);return[ch.querySelector("."+c)]}if(t.t==="x")return[$("xf")];return[$(t.id)]}
+function mmTarget(el){if(!el||!el.closest)return null;{const pb=el.closest("#tracks .tr");if(pb)return{t:"p",i:[...T.children].indexOf(pb)}}const kn=el.closest("#knobs .kn");if(kn&&kn.id.startsWith("k_"))return{t:"k",key:kn.id.slice(2)};const ch=el.closest("#mixer .ch");if(ch){const c=[...ch.classList],inp=el.closest("input");if(inp)for(const k in MMX)if(inp.classList.contains(k))return{t:"m",i:[...MX.children].indexOf(ch),key:MMX[k]}}if(el.closest("#xf"))return{t:"x"};const b=el.closest("button");if(b&&MMB.includes(b.id))return{t:"b",id:b.id};return null}
+function mmName(t){if(t.t==="k")return pLabel(t.key);if(t.t==="m")return "Track "+(t.i+1)+" "+({level:"volume",pan:"pan",sd:"delay send",sr:"reverb send"})[t.key];if(t.t==="x")return "Crossfader";if(t.t==="p")return "Track "+(t.i+1)+" pad";return ($(t.id).textContent||"").trim()||t.id}
+function mmEls(t){if(t.t==="k"){const e=$("k_"+t.key);return e?[e]:[]}if(t.t==="m"){const ch=MX.children[t.i];if(!ch)return[];const c=Object.keys(MMX).find(k=>MMX[k]===t.key);return[ch.querySelector("."+c)]}if(t.t==="x")return[$("xf")];if(t.t==="p")return[T.children[t.i]];return[$(t.id)]}
 function mmMark(){document.querySelectorAll(".mapd,.mapw").forEach(e=>e.classList.remove("mapd","mapw"));if(!MML.on)return;S.mmap.forEach(m=>mmEls(m.t).forEach(e=>e&&e.classList.add("mapd")));if(MML.w)mmEls(MML.w).forEach(e=>e&&e.classList.add("mapw"))}
 function mmText(){$("midit").textContent=MML.w?"Now move a knob, fader or press a key for “"+mmName(MML.w)+"”.":"Click a control, then move a knob or press a key on your controller. "+S.mmap.length+" mapped. Right-click a mapped control to remove it."}
 async function mmOn(on){MML.on=on;MML.w=null;document.body.classList.toggle("midilearn",on);$("midibar").hidden=!on;if(on){if(await midiInit()){if(MID==="off"){MID="all";try{localStorage.setItem("digibox.midi","all")}catch(x){}}midiList()}mmText()}mmMark()}
@@ -1963,9 +1963,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&MML.on){if(MML.w){MML.w=null
 function mmPick(e){if(!MML.on||e.target.closest&&e.target.closest("#midibar"))return;const t=mmTarget(e.target);if(!t)return;if(e.type==="contextmenu"){const k=S.mmap.length;S.mmap=S.mmap.filter(m=>!mmSame(m.t,t));e.preventDefault();e.stopPropagation();if(S.mmap.length!==k){mmSave();S.msg="Removed the MIDI mapping for "+mmName(t)+".";mmText();mmMark();paint()}return}e.preventDefault();e.stopPropagation();if(e.type!=="pointerdown")return;MML.w=t;mmText();mmMark()}
 ["pointerdown","mousedown","click","contextmenu"].forEach(ev=>addEventListener(ev,mmPick,true));
 function mmHandle(d){const s=d[0]&0xf0,ch=d[0]&15;const isCC=s===0xB0,isN=s===0x90||s===0x80;if(!isCC&&!isN)return false;const src={k:isCC?"cc":"n",n:d[1],ch};const on=isCC?d[2]>=64:(s===0x90&&d[2]>0);
- if(MML.on&&MML.w){const t=MML.w;if(t.t==="b"?(isCC||s===0x90&&d[2]>0):isCC){S.mmap=S.mmap.filter(m=>!mmSame(m.t,t)&&!mmSame(m.s,src));S.mmap.push({s:src,t,rel:t.t==="b"?0:+$("midirel").value});MML.w=null;mmSave();S.msg="Mapped "+mmName(t)+" to "+(isCC?"CC "+d[1]:"note "+d[1])+".";mmText();mmMark();paint();return true}return true}
+ if(MML.on&&MML.w){const t=MML.w;if(t.t==="b"||t.t==="p"?(isCC||s===0x90&&d[2]>0):isCC){S.mmap=S.mmap.filter(m=>!mmSame(m.t,t)&&!mmSame(m.s,src));S.mmap.push({s:src,t,rel:t.t==="b"||t.t==="p"?0:+$("midirel").value});MML.w=null;mmSave();S.msg="Mapped "+mmName(t)+" to "+(isCC?"CC "+d[1]:"note "+d[1])+".";mmText();mmMark();paint();return true}return true}
  const m=S.mmap.find(x=>mmSame(x.s,src));if(!m)return false;
- if(m.t.t==="b"){const key=src.k+src.n+"_"+ch;const was=MMV[key];MMV[key]=on;if(on&&!was){init();ctx&&ctx.resume();$(m.t.id).click()}return true}
+ if(m.t.t==="b"||m.t.t==="p"){const key=src.k+src.n+"_"+ch;const was=MMV[key];MMV[key]=on;if(on&&!was){init();ctx&&ctx.resume();(m.t.t==="p"?T.children[m.t.i]:$(m.t.id)).click()}return true}
  if(!isCC)return true;
  MMP.set(JSON.stringify(m.t),{m,v:d[2]});if(!mmRaf)mmRaf=requestAnimationFrame(mmFlush);return true}
 let mmRaf=0;
