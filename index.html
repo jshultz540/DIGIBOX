@@ -147,6 +147,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #pxlvc .row{margin:0}
 #pxkeys{display:flex;flex-direction:column;gap:6px}
 #pxkeys .row{margin:0!important}
+#pxpc{display:flex;flex-direction:column;gap:6px}#pxpc[hidden]{display:none}
+#pxpl{font-size:14px;color:var(--dim);min-height:18px}
+#pxpc .pg{margin:0;gap:6px}
+#pxpc .pt{height:clamp(40px,6vmin,54px);font-size:16px;border-radius:6px}
 #padx:not(.pxk) #pxkeys{display:none}
 #padx.pxk #keys[hidden]{display:flex}
 #padx.pxk #pxkeys .row[hidden]{display:flex!important}
@@ -336,7 +340,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </div>
 <div id="chbig" hidden role="dialog" aria-label="Chop pads"><div class="chh"><b id="chbn"></b><span class="chs"></span><button class="btn" id="chplay" aria-label="Play"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" fill="currentColor"/></svg></button><button class="btn" id="chrec" aria-label="Record"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="currentColor"/></svg></button><button class="btn" id="chclose" aria-label="Close big pads">✕</button></div><div class="chb"><div id="chgrid"></div></div></div>
 <div id="padx" hidden role="dialog" aria-modal="true" aria-label="Expanded track pads">
- <div class="pxbar"><span class="tp"><button class="btn" id="pxmute">Mute</button><button class="btn" id="pxsolo">Solo</button><button class="btn" id="pxsel">Sel</button><button class="btn" id="pxlv">16 Lvl</button><button class="btn" id="pxkb" aria-pressed="false" title="Show or hide the piano keys">Keys</button></span><span class="pxs"></span><button class="btn" id="pxplay" data-i="1" aria-label="Play"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" fill="currentColor"/></svg></button><button class="btn" id="pxstop" data-i="1" aria-label="Stop"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.6" y="2.6" width="10.8" height="10.8" rx="1.2" fill="currentColor"/></svg></button><button class="btn" id="pxrec" data-i="1" aria-label="Record"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="currentColor"/></svg></button><button class="btn" id="pxclose" aria-label="Close expanded pads">✕</button></div>
+ <div class="pxbar"><span class="tp"><button class="btn" id="pxmute">Mute</button><button class="btn" id="pxsolo">Solo</button><button class="btn" id="pxsel">Sel</button><button class="btn" id="pxlv">16 Lvl</button><button class="btn" id="pxkb" aria-pressed="false" title="Show or hide the piano keys">Keys</button><button class="btn" id="pxpat" aria-pressed="false" title="Show or hide the pattern buttons">Pat</button></span><span class="pxs"></span><button class="btn" id="pxplay" data-i="1" aria-label="Play"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z" fill="currentColor"/></svg></button><button class="btn" id="pxstop" data-i="1" aria-label="Stop"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.6" y="2.6" width="10.8" height="10.8" rx="1.2" fill="currentColor"/></svg></button><button class="btn" id="pxrec" data-i="1" aria-label="Record"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="currentColor"/></svg></button><button class="btn" id="pxclose" aria-label="Close expanded pads">✕</button></div>
+ <div id="pxpc" hidden><div id="pxpl"></div></div>
  <div id="pxlvc"></div>
  <div id="pxgrid"></div>
  <div id="pxkeys"></div>
@@ -2093,7 +2098,7 @@ function mmFlush(){mmRaf=0;let any=0;MMP.forEach(({m,v})=>{any=1;const t=m.t;let
  else if(t.t==="x"){let x=m.rel?S.xf+(v<64?v:v-128)/127*2:v/127;x=Math.max(0,Math.min(1,Math.round(x*100)/100));const f=$("xf");f.value=x;f.dispatchEvent(new Event("input"))}});MMP.clear()}
 
 /* ---- expanded track pads ---- */
-var PXO=false,PXH=null,PXK=false;try{PXK=localStorage.getItem("digibox.pxk")==="1"}catch(_){}
+var PXO=false,PXH=null,PXK=false,PXP=false,PXPH=null;try{PXK=localStorage.getItem("digibox.pxk")==="1";PXP=localStorage.getItem("digibox.pxp")==="1"}catch(_){}
 {const G=$("pxgrid");for(let i=0;i<16;i++){const b=document.createElement("button");b.className="tr";b.type="button";b.style.setProperty("--c",COL[i]);
  const hit=()=>{b.classList.add("pxp");const t=T.children[i];if(t)t.click()},up=()=>b.classList.remove("pxp");
  b.addEventListener("pointerdown",e=>{e.preventDefault();hit()});["pointerup","pointercancel","pointerleave"].forEach(n=>b.addEventListener(n,up));
@@ -2101,15 +2106,18 @@ var PXO=false,PXH=null,PXK=false;try{PXK=localStorage.getItem("digibox.pxk")==="
  b.addEventListener("contextmenu",e=>e.preventDefault());G.appendChild(b)}}
 const PXB=[["pxmute","mutemode"],["pxsolo","solomode"],["pxsel","selmode"],["pxlv","lvbtn"],["pxplay","play"],["pxstop","stopbtn"],["pxrec","recmode"]];
 function pxPaint(){[...$("pxgrid").children].forEach((b,i)=>{const t=T.children[i];if(!t)return;["sel","muted","soloed","sdim","msel","lv"].forEach(c=>b.classList.toggle(c,t.classList.contains(c)));if(t.dataset.m)b.dataset.m=t.dataset.m;else delete b.dataset.m;if(b.innerHTML!==t.innerHTML)b.innerHTML=t.innerHTML;b.title=t.title});
- $("padx").classList.toggle("pxk",PXK);$("pxkb").classList.toggle("on",PXK);$("pxkb").setAttribute("aria-pressed",PXK?"true":"false");PXB.forEach(([a,o])=>{const x=$(a),y=$(o);x.className=y.className;x.setAttribute("aria-pressed",y.getAttribute("aria-pressed")??(y.classList.contains("on")?"true":"false"));if(x.dataset.i){x.setAttribute("aria-label",y.getAttribute("aria-label")||"");if(x.innerHTML!==y.innerHTML)x.innerHTML=y.innerHTML}})}
+ $("padx").classList.toggle("pxk",PXK);$("pxpat").classList.toggle("on",PXP);$("pxpat").setAttribute("aria-pressed",PXP?"true":"false");$("pxpl").textContent=$("plabel").textContent;$("pxkb").classList.toggle("on",PXK);$("pxkb").setAttribute("aria-pressed",PXK?"true":"false");PXB.forEach(([a,o])=>{const x=$(a),y=$(o);x.className=y.className;x.setAttribute("aria-pressed",y.getAttribute("aria-pressed")??(y.classList.contains("on")?"true":"false"));if(x.dataset.i){x.setAttribute("aria-label",y.getAttribute("aria-label")||"");if(x.innerHTML!==y.innerHTML)x.innerHTML=y.innerHTML}})}
 const PXM=[];
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsReq=()=>{const d=document.documentElement;return d.requestFullscreen||d.webkitRequestFullscreen},fsExit=()=>document.exitFullscreen||document.webkitExitFullscreen;
 function pxFsUi(){const b=$("fsbtn");b.hidden=!fsReq();b.setAttribute("aria-pressed",fsEl()?"true":"false");b.classList.toggle("on",!!fsEl())}
 $("fsbtn").onclick=()=>{try{if(fsEl()){const x=fsExit();x&&x.call(document)}else{const r=fsReq();if(r){const p=r.call(document.documentElement);p&&p.catch&&p.catch(()=>{})}}}catch(_){}};
 ["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.addEventListener(n,pxFsUi));
 function pxMove(on){if(on){["octrow","keys","arprow"].forEach(id=>{const el=$(id),ph=document.createComment("");el.before(ph);$("pxkeys").appendChild(el);PXM.push([el,ph])})}else PXM.splice(0).reverse().forEach(([el,ph])=>ph.replaceWith(el))}
-function pxOpen(on){if(on===PXO)return;PXO=on;pxMove(on);$("padx").hidden=!on;document.body.style.overflow=on?"hidden":"";$("pxbtn").setAttribute("aria-pressed",on?"true":"false");const lr=$("lvrow");
+function pxOpen(on){if(on===PXO)return;PXO=on;pxMove(on);pxPats();$("padx").hidden=!on;document.body.style.overflow=on?"hidden":"";$("pxbtn").setAttribute("aria-pressed",on?"true":"false");const lr=$("lvrow");
  if(on){PXH={p:lr.parentNode,n:lr.nextSibling};$("pxlvc").appendChild(lr);pxPaint();$("pxclose").focus()}else if(PXH){PXH.p.insertBefore(lr,PXH.n);PXH=null;$("pxbtn").focus()}}
+function pxPats(){const on=PXO&&PXP,pb=$("pats"),c=$("pxpc");if(on&&!PXPH){PXPH=document.createComment("");pb.before(PXPH);c.appendChild(pb);c.hidden=false}else if(!on&&PXPH){PXPH.replaceWith(pb);PXPH=null;c.hidden=true}}
+new MutationObserver(()=>{if(PXO)$("pxpl").textContent=$("plabel").textContent}).observe($("plabel"),{childList:true,characterData:true,subtree:true});
+$("pxpat").onclick=()=>{PXP=!PXP;try{localStorage.setItem("digibox.pxp",PXP?"1":"0")}catch(_){}pxPats();pxPaint()};
 $("pxkb").onclick=()=>{PXK=!PXK;try{localStorage.setItem("digibox.pxk",PXK?"1":"0")}catch(_){}pxPaint()};
 $("pxbtn").onclick=()=>pxOpen(!PXO);$("pxclose").onclick=()=>pxOpen(false);
 PXB.forEach(([a,o])=>{$(a).onclick=()=>$(o).click()});
