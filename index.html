@@ -497,7 +497,7 @@ function trig0(ti,si,t,sd,ov){const tr=S.tracks[ti],p=LPF({...tr.p,...prO(ti),..
  if(p.rate<1&&ctx.wk){const f=1+Math.pow(1-p.rate,2)*60,c=new AudioWorkletNode(ctx,"crush",{outputChannelCount:[1],processorOptions:{f,lim:(dur+Math.max(0,t-ctx.currentTime)+.3)*ctx.sampleRate}});tl.connect(c);tl=c}
  if(p.bits<16){const w=ctx.createWaveShaper();w.curve=crv(Math.max(1,Math.round(p.bits)));tl.connect(w);tl=w}
  if(p.drive>.01){const hp=ctx.createBiquadFilter(),g=ctx.createGain(),w=ctx.createWaveShaper(),tn=ctx.createBiquadFilter(),md=ctx.createBiquadFilter(),o=ctx.createGain();
-  hp.type="highpass";hp.frequency.value=90;g.gain.value=1+p.drive*p.drive*6+p.drive*1.5;w.curve=ampc(0);w.oversample="4x";tn.type="lowpass";tn.frequency.value=800*Math.pow(12,p.tone);md.type="peaking";md.frequency.value=1600;md.gain.value=4;md.Q.value=.8;o.gain.value=1/(1+p.drive*1.2);
+  hp.type="highpass";hp.frequency.value=90;const dv=p.drive*.5;g.gain.value=1+dv*dv*6+dv*1.5;w.curve=ampc(0);w.oversample="4x";tn.type="lowpass";tn.frequency.value=800*Math.pow(12,p.tone);md.type="peaking";md.frequency.value=1600;md.gain.value=4;md.Q.value=.8;o.gain.value=1/(1+dv*1.2);
   tl.connect(hp);hp.connect(g);g.connect(w);w.connect(tn);tn.connect(md);md.connect(o);tl=o}
  [1,2,3].forEach(n=>{const g=p["e"+n+"g"];if(p.eqon>0&&Math.abs(g)>.05){const f=ctx.createBiquadFilter();f.type=n!==2&&p["e"+n+"t"]>0?(n===1?"lowshelf":"highshelf"):"peaking";f.frequency.value=p["e"+n+"f"];f.gain.value=g;f.Q.value=p["e"+n+"q"];tl.connect(f);tl=f}});
  tl.connect(pan);pan.connect(lv);if(G.cmp>0&&(G.csc|0)===ti+1&&(scEns(),SCN&&SCB&&SCB.context===ctx)){lv.connect(SCB);scDuck(t,p)}else lv.connect(master);
