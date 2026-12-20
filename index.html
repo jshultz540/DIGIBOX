@@ -1484,16 +1484,27 @@ async function smEnable(){
   }else{
    try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(e){}
    const id=$("smpdev").value;
-   st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:16}}});
+   const gm=nc=>navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:nc}}),chn=s=>{const t=s.getAudioTracks()[0];return t&&t.getSettings&&t.getSettings().channelCount||2};
+   st=await gm({ideal:32});
+   {let cur=chn(st),mx=0;try{mx=st.getAudioTracks()[0].getCapabilities().channelCount.max|0}catch(e){}
+    if(cur<=2){const tries=[...new Set([mx,32,16,8,6,4].filter(n=>n>cur))].sort((a,b)=>b-a).slice(0,6);for(const n of tries){try{const s2=await gm({exact:n});if(chn(s2)>cur){st.getTracks().forEach(t=>t.stop());st=s2;cur=chn(s2);break}s2.getTracks().forEach(t=>t.stop())}catch(e){}}}
+    SM.devCh=cur}
    smDevs();
   }
   await smGraph(st);
-  smMsg(mode==="tab"?"Tab audio is live. Press Record, then play the sound in that tab.":"Input is live"+(SM.nch>2?" ("+SM.nch+" inputs — choose which with the Inputs menu)":"")+". Press Record.");
+  smMsg(mode==="tab"?"Tab audio is live. Press Record, then play the sound in that tab.":"Input is live"+(SM.nch>2?" ("+SM.nch+" inputs — choose which with the Inputs menu)":SM.nch===2?". The browser is only giving 2 channels from this device. If your interface has more, set it to its full channel count in your system’s sound settings, or look for another entry for it in the device list":"")+". Press Record.");
  }catch(e){
-  smMsg(e&&e.name==="NotAllowedError"?"Permission was refused. Allow it in the browser, or open the full Digibox page (HTTPS) — previews inside other pages can block recording.":e&&e.name==="NotFoundError"?"No input device found.":"Couldn’t start the input: "+(e&&e.message||e));
+  smMsg(e&&e.name==="NotAllowedError"?await smWhyDenied():e&&e.name==="NotFoundError"?"No input device found.":"Couldn’t start the input: "+(e&&e.message||e));
  }
  smUi();
 }
+async function smWhyDenied(){
+ const url="https://jshultz540.github.io/digibox/";let framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+ let pol=null;try{const P=document.permissionsPolicy||document.featurePolicy;if(P&&P.allowsFeature)pol=P.allowsFeature("microphone")}catch(e){}
+ if(framed||pol===false)return "This page is running inside another page, which blocks the microphone and line in. Open Digibox on its own at "+url+" and try again.";
+ let st=null;try{if(navigator.permissions&&navigator.permissions.query)st=(await navigator.permissions.query({name:"microphone"})).state}catch(e){}
+ if(st==="denied")return "The browser has this site's microphone set to Block. Tap the lock or settings icon next to the address, set Microphone to Allow, then reload. On an iPad, also check Settings > the browser's name > Microphone.";
+ return "Microphone permission wasn't granted. Allow it when the browser asks. If no prompt appears, check the site's Microphone setting (lock icon by the address) and your device's Settings > the browser > Microphone, then reload."}
 async function smDevs(){try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==="audioinput"),sel=$("smpdev"),cur=sel.value;sel.innerHTML=d.map((x,i)=>'<option value="'+x.deviceId+'">'+(x.label||"Input "+(i+1)).replace(/</g,"")+'</option>').join("");if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;sel.hidden=d.length<2||$("smpsrc").value!=="mic"}catch(e){}}
 function smLoop(){const an=SM.an;if(!an)return;const a=new Float32Array(an.fftSize);an.getFloatTimeDomainData(a);let pk=0;for(const v of a){const x=Math.abs(v);if(x>pk)pk=x}const db=pk>0?20*Math.log10(pk):-99,w=Math.max(0,Math.min(1,(db+60)/60));$("smpmt").firstChild.style.width=(w*100)+"%";$("smpdb").textContent=pk>0?db.toFixed(1)+" dB":"–∞ dB";if(pk>=.99){$("smpclip").classList.add("on");clearTimeout(SM.ct);SM.ct=setTimeout(()=>$("smpclip").classList.remove("on"),1200)}
  if(SM.mode==="rec")$("smptm").textContent=smT(smSecs());lpMeter();SM.raf=requestAnimationFrame(smLoop)}
