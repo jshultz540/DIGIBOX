@@ -683,7 +683,7 @@ async function smEnable() {
   smUi();
 }
 async function smWhyDenied() {
-  const url = "https://jshultz540.github.io/digibox/";
+  const url = "https://jshultz540.github.io/DIGIBOX/";
   let framed = false;
   try {
     framed = window.self !== window.top;
