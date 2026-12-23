@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Digibox. Copyright (c) 2026 Joshua Shultz. All rights reserved. See LICENSE.txt and THIRD-PARTY.txt. https://github.com/jshultz540 -->
+<meta name="author" content="Joshua Shultz">
+<meta name="copyright" content="Copyright (c) 2026 Joshua Shultz. All rights reserved.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Digibox drum machine</title>
 <meta name="claude:search" content="A browser drum machine and sampler inspired by the Elektron Digitakt. Sixteen drum and synth tracks on a 16-step sequencer with parameter locks, conditional trigs, amp and filter ADSR envelopes, two LFOs per track, delay and reverb, and sample loading. Looks like a hardware box with colored step lights.">
@@ -308,6 +311,7 @@ body #tabs [data-pg="Machine"][data-m]:not([data-m="1"])::before{background:var(
    <button class="btn" id="midil" title="Map knobs, faders and buttons to your MIDI controller">MIDI learn</button><span class="hint" id="midis"></span>
    <button class="btn" id="newp">New</button>
    <span class="hint" id="svs"></span>
+   <span class="hint" style="font-size:12px">© 2026 Joshua Shultz. All rights reserved.</span>
   </div>
  </div>
  <div class="row" id="mixhd" hidden style="justify-content:flex-start"><button class="btn" id="mxfold" aria-pressed="false" title="Hide the tracks that have no trigs in this pattern">Fold</button><button class="btn" id="mxsb" aria-pressed="false" title="Show or hide the spectrum analyzer">Spectrum</button><button class="btn" id="mxcm" aria-pressed="false" title="Show a level meter next to each channel fader">Ch meters</button><button class="btn" id="mxsel" aria-pressed="false" title="Select channels without playing them. Right-click or hold for multi-select options">Sel</button><button class="btn" id="mixsends" aria-pressed="false" title="Show the delay and reverb send for each track">Sends</button><button class="btn" id="mxssave" title="Save the whole project state to come back to">Save state</button><button class="btn" id="mxrecall" title="Go back to the saved state" disabled>Recall</button><span class="hint" id="mixh" style="margin:0 0 0 8px;flex:1;min-width:160px"></span></div>
@@ -458,6 +462,7 @@ body #tabs [data-pg="Machine"][data-m]:not([data-m="1"])::before{background:var(
 <li><b>No sound?</b> The first tap starts the audio, so tap Play once. On iPhone and iPad also check the volume, and that the silent switch or Control Center mute is off.</li>
 <li><b>Chrome, Edge or Opera on a computer</b> is the most complete: MIDI, MIDI learn and tab audio all work. Safari on a computer has no MIDI and no tab audio.</li></ul></details>
 <p id="hnone" class="hint" hidden>Nothing matches that. Try a shorter word.</p>
+<p class="hint" style="font-size:12px">Digibox © 2026 <a href="https://github.com/jshultz540" target="_blank" rel="noopener" style="color:inherit">Joshua Shultz</a>. All rights reserved. Music you make with it is yours. Split Stems uses demucs-web, HTDemucs and ONNX Runtime Web, under the MIT licence.</p>
 </div></div></div>
 <div id="mcbar" role="status" hidden><span id="mcbt"></span><button class="btn" id="mcdone">Done</button></div><div id="mcpanel" role="dialog" aria-label="Macro" hidden></div><div id="mcmenu" role="menu" hidden></div>
 <div id="midibar" role="status" hidden><b>MIDI learn</b><span id="midit">Click a control, then move a knob or press a key on your controller.</span><label>Knob type <select id="midirel" aria-label="Knob type"><option value="0">Absolute knob or fader</option><option value="1">Relative encoder</option></select></label><button class="btn" id="midiclr" title="Remove every MIDI mapping">Clear all</button><button class="btn" id="midid">Done</button></div>

@@ -1,0 +1,24 @@
+Digibox
+Copyright (c) 2026 Joshua Shultz. All rights reserved.
+https://github.com/jshultz540
+
+1. You may open and use Digibox at the web addresses where Joshua Shultz makes
+   it available. Music and recordings you make with it are yours.
+
+2. No other permission is given. Without written permission from Joshua Shultz,
+   you may not copy, change, publish, distribute, sublicense or sell Digibox, its
+   source code, design or text, or any part of them, or present them as your own
+   work.
+
+3. Making the source code public is not an open-source licence. On GitHub, other
+   users have only the rights that GitHub's Terms of Service give them, such as
+   viewing and forking this repository within GitHub.
+
+4. This notice covers Digibox to the full extent that the law allows. It does not
+   cover the third-party work listed in THIRD-PARTY.txt, which keeps its own
+   licences.
+
+5. Digibox is provided "as is", without warranty of any kind. To the extent the
+   law allows, Joshua Shultz is not liable for any loss or damage from using it.
+
+To ask for permission: https://github.com/jshultz540
