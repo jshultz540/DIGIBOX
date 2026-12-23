@@ -4,7 +4,7 @@ These belong to their own authors and are used under their own licences. The
 copyright notice in LICENSE.txt does not apply to them.
 
 1. demucs-web, https://github.com/timcsy/demucs-web
-   Parts of the Split Stems code (the STFT and overlap logic) are adapted from it.
+   Parts of js/15-stem-split.js (the STFT and overlap logic) are adapted from it.
    Its licence is copied in full below.
 
 2. HTDemucs, by Meta, MIT licence

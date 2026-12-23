@@ -1,0 +1,215 @@
+/* Copyright (c) 2026 Joshua Shultz. All rights reserved. See LICENSE.txt. */
+/* phone.css: layout for narrow screens. The steps must be visible without scrolling.
+   .c1 becomes a wrapping row, and "order" sets the sequence: waveform, transport, patterns, track tools, tracks, steps, then the rest. */
+body.boot {
+  pointer-events: none;
+}
+#bootfail {
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 999;
+  padding: 12px;
+  border-radius: 10px;
+  background: #ffd166;
+  color: #10171b;
+  text-align: center;
+}
+#bootfail[hidden] {
+  display: none;
+}
+@media (max-width: 560px) {
+  body {
+    padding: 8px;
+  }
+  .box {
+    padding: 10px;
+  }
+  .top {
+    margin-bottom: 8px;
+  }
+  #smpbtn,
+  #songbtn,
+  #seqbtn,
+  #mixbtn {
+    flex: 1 1 0;
+    margin-left: 0 !important;
+    order: 2;
+  }
+  /* starts a new row before Sample, Song, Seq and Mix */
+  .top::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  #play,
+  #stopbtn,
+  #recmode,
+  #fillbtn {
+    min-width: 40px !important;
+    padding: 8px !important;
+  }
+  #pgrp {
+    gap: 4px;
+  }
+  #fillg {
+    gap: 4px;
+    margin-left: 0;
+  }
+  .rptq {
+    min-width: 0;
+    width: 54px;
+    padding: 6px 1px;
+    font-size: 13px;
+  }
+  /* Undo and Redo as arrows, to make room */
+  .c1 .urc:first-child .btn {
+    width: 38px;
+    padding: 0;
+    font-size: 0;
+  }
+  .c1 #undo::before,
+  .c1 #redo::before {
+    content: "↶";
+    font-size: 22px;
+    line-height: 1;
+  }
+  .c1 #redo::before {
+    content: "↷";
+  }
+  .c1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .c1 > * {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 20;
+  }
+  /* waveform, with its buttons below it instead of on top */
+  .c1 > .wv {
+    order: 1;
+    padding-top: 0 !important;
+  }
+  .c1 #scope {
+    height: 104px;
+    margin-bottom: 0;
+  }
+  .c1 .wvb {
+    position: static;
+    margin-top: 6px;
+    gap: 4px;
+  }
+  .c1 .wvb .btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 3px 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  /* transport and Undo share a row. Save state and Recall go below the steps */
+  .c1 > #prow,
+  .c1 > #prow > #urgrid,
+  .c1 > #snaprow,
+  .c1 > #snaprow > #tp {
+    display: contents;
+  }
+  .c1 #tpcol {
+    order: 2;
+    flex: 1 1 auto;
+  }
+  .c1 .urc {
+    order: 11;
+    margin-left: 0;
+  }
+  .c1 .urc:first-child {
+    order: 2;
+    flex: 0 0 auto;
+  }
+  .c1 .urc,
+  .c1 #tkc {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .c1 #tp > #pats {
+    order: 3;
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .c1 #tkc {
+    order: 4;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .c1 #tkc .pcl {
+    display: none;
+  }
+  .c1 #tkc .tp {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .c1 #tkc .btn {
+    flex: 1 1 auto;
+    padding: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .c1 #lockmode {
+    flex: 0 0 auto !important;
+    gap: 3px;
+  }
+  .c1 > #lvrow {
+    order: 5;
+    margin: 0;
+  }
+  .c1 > #tracks {
+    order: 6;
+    margin: 0;
+    gap: 4px;
+  }
+  .c1 > #grid {
+    order: 7;
+    margin: 2px 0;
+  }
+  .c1 > #hint {
+    order: 8;
+  }
+  .c1 > #hintact {
+    order: 9;
+  }
+  .c1 #plabel {
+    order: 10;
+    flex: 0 0 auto;
+  }
+  .c1 #tp > .btn {
+    order: 10;
+    flex: 1 1 auto;
+    padding: 6px 4px;
+    font-size: 13px;
+  }
+  /* the step number needs the top of the button here */
+  .st.rt::before {
+    top: auto;
+    bottom: 3px;
+    right: 3px;
+    font-size: 10px;
+  }
+  .st.rt.lk::after {
+    left: 8px;
+  }
+  .pxbar .btn,
+  .pxbar .btn[data-i] {
+    min-width: 0;
+    padding: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .pxbar .btn[data-i] {
+    min-width: 46px;
+  }
+}
